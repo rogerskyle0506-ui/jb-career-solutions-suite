@@ -1,0 +1,108 @@
+/**
+ * @file    web/styles/responsive.css
+ * @purpose Mobile-first breakpoints, tablet/phone ergonomics, and WordPress
+ *          embed adaptability for the JB Career Solutions Free Résumé Scorecard.
+ * @version 0.2.0
+ */
+
+/* Tablet & Compact Laptop (<= 960px) */
+@media (max-width: 960px) {
+  .jb-hero__grid {
+    grid-template-columns: 1fr;
+    gap: var(--jb-space-6);
+  }
+
+  .jb-stage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jb-category-grid,
+  .jb-two-col,
+  .jb-alignment-columns,
+  .jb-priority-grid,
+  .jb-rec-grid,
+  .jb-method-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jb-score-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .jb-score-hero__actions {
+    justify-content: center;
+  }
+}
+
+/* Mobile Phones (<= 640px) */
+@media (max-width: 640px) {
+  .jb-container {
+    padding-inline: var(--jb-space-4);
+  }
+
+  .jb-section {
+    padding-block: var(--jb-space-8);
+  }
+
+  .jb-header__inner {
+    flex-wrap: wrap;
+  }
+
+  .jb-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--jb-space-3);
+    padding-top: var(--jb-space-2);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .jb-nav__link {
+    font-size: var(--jb-text-xs);
+  }
+
+  .jb-hero {
+    padding-block: var(--jb-space-8);
+  }
+
+  .jb-panel,
+  .jb-score-hero,
+  .jb-cta-panel {
+    padding: var(--jb-space-5);
+  }
+
+  .jb-stage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jb-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .jb-form-actions .jb-btn,
+  .jb-score-hero__actions .jb-btn,
+  .jb-cta-panel__footer .jb-btn {
+    width: 100%;
+  }
+
+  .jb-score-ring {
+    width: 148px;
+    height: 148px;
+  }
+
+  .jb-alignment-score-box {
+    width: 100%;
+  }
+}
+
+/* Narrow WordPress Column Embed Helper */
+.jb-scorecard-embed .jb-header,
+.jb-scorecard-embed .jb-footer {
+  display: none;
+}
+
+.jb-scorecard-embed .jb-hero {
+  border-radius: var(--jb-radius-lg);
+}
