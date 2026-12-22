@@ -1,0 +1,392 @@
+{
+  "_file": "core/config/rubric.config.json",
+  "_purpose": "Editable, transparent 100-point deterministic scoring configuration for JB Career Solutions. Jermaine can adjust weights, messages, Canadian standards, and recommendation rules here without editing engine code.",
+  "_version": "2.0.0",
+  "meta": {
+    "locale": "en-CA",
+    "totalPoints": 100,
+    "separateJobAlignmentScore": true,
+    "showFeedbackBeforeRecommendations": true,
+    "disclaimer": "This scorecard evaluates résumé document quality using transparent, consistent rules. It is practical guidance to strengthen your document—not a judgment of personal trustworthiness or a prediction of hiring success."
+  },
+  "fairnessGuardrails": {
+    "penalizeEmploymentGaps": false,
+    "penalizeInternationalExperience": false,
+    "penalizeNonQuantifiableAchievements": false,
+    "inventExperienceInExamples": false,
+    "assumeMissingKeywordMeansMissingSkill": false
+  },
+  "scoreBands": [
+    {
+      "id": "strong",
+      "min": 85,
+      "max": 100,
+      "label": "Strong Market-Ready Foundation",
+      "summary": "Your résumé communicates clear structure, strong positioning, and recruiter-friendly readability. Focus on small, role-specific refinements."
+    },
+    {
+      "id": "solid",
+      "min": 70,
+      "max": 84,
+      "label": "Competitive With Targeted Refinements",
+      "summary": "Your core experience comes through, and targeted upgrades to impact phrasing, positioning, or formatting can noticeably strengthen recruiter response."
+    },
+    {
+      "id": "developing",
+      "min": 55,
+      "max": 69,
+      "label": "Valuable Experience, Stronger Positioning Needed",
+      "summary": "Your document lists relevant background, but key achievements, scope, or Canadian formatting polish are not standing out quickly enough."
+    },
+    {
+      "id": "priority",
+      "min": 0,
+      "max": 54,
+      "label": "High Opportunity for Strategic Repositioning",
+      "summary": "Your experience likely has far more value than this draft currently shows. Focusing on ATS clarity, impact statements, and clear positioning will make the biggest immediate difference."
+    }
+  ],
+  "careerStages": {
+    "unspecified": {
+      "label": "General Professional (Default)",
+      "recommendedPages": [
+        1,
+        2
+      ],
+      "idealWordRange": [
+        350,
+        950
+      ],
+      "targetImpactSignals": 4,
+      "leadershipWeight": "moderate",
+      "transferableEmphasis": "moderate",
+      "primaryPackageId": "momentum-builder",
+      "secondaryCoachingId": "career-clarity",
+      "stageNote": "Select a career stage for tailored page-length, leadership, and positioning benchmarks."
+    },
+    "recent_graduate": {
+      "label": "Recent Graduate",
+      "recommendedPages": [
+        1,
+        2
+      ],
+      "idealWordRange": [
+        280,
+        700
+      ],
+      "targetImpactSignals": 2,
+      "leadershipWeight": "low",
+      "transferableEmphasis": "high",
+      "primaryPackageId": "career-launch-kit",
+      "secondaryCoachingId": "career-clarity",
+      "stageNote": "Assessed with early-career expectations: academic projects, internships, co-ops, volunteer leadership, and transferable skills count strongly alongside paid work."
+    },
+    "experienced_professional": {
+      "label": "Experienced Professional",
+      "recommendedPages": [
+        1,
+        2
+      ],
+      "idealWordRange": [
+        450,
+        1000
+      ],
+      "targetImpactSignals": 4,
+      "leadershipWeight": "moderate",
+      "transferableEmphasis": "moderate",
+      "primaryPackageId": "momentum-builder",
+      "secondaryCoachingId": "career-momentum",
+      "stageNote": "Assessed for clear specialization, progression of responsibility, and results or concrete scope beyond day-to-day duties."
+    },
+    "career_changer": {
+      "label": "Career Changer",
+      "recommendedPages": [
+        1,
+        2
+      ],
+      "idealWordRange": [
+        400,
+        950
+      ],
+      "targetImpactSignals": 3,
+      "leadershipWeight": "moderate",
+      "transferableEmphasis": "high",
+      "primaryPackageId": "momentum-builder",
+      "secondaryCoachingId": "career-clarity",
+      "stageNote": "Assessed with emphasis on how clearly your summary and bullets translate transferable skills toward your target direction without requiring direct prior titles."
+    },
+    "manager": {
+      "label": "Manager",
+      "recommendedPages": [
+        2,
+        2
+      ],
+      "idealWordRange": [
+        550,
+        1150
+      ],
+      "targetImpactSignals": 5,
+      "leadershipWeight": "high",
+      "transferableEmphasis": "moderate",
+      "primaryPackageId": "executive-ready",
+      "secondaryCoachingId": "leadership-momentum",
+      "stageNote": "Assessed for people, project, or operational scope, team leadership, process ownership, and business outcomes."
+    },
+    "executive": {
+      "label": "Executive",
+      "recommendedPages": [
+        2,
+        3
+      ],
+      "idealWordRange": [
+        600,
+        1350
+      ],
+      "targetImpactSignals": 6,
+      "leadershipWeight": "high",
+      "transferableEmphasis": "moderate",
+      "primaryPackageId": "c-suite-signature",
+      "secondaryCoachingId": "leadership-momentum",
+      "stageNote": "Assessed for enterprise strategy, governance, P&L or organizational scope, cross-functional leadership, and board-level clarity."
+    },
+    "newcomer_canada": {
+      "label": "Newcomer to Canada",
+      "recommendedPages": [
+        1,
+        2
+      ],
+      "idealWordRange": [
+        380,
+        950
+      ],
+      "targetImpactSignals": 3,
+      "leadershipWeight": "moderate",
+      "transferableEmphasis": "high",
+      "primaryPackageId": "momentum-builder",
+      "secondaryCoachingId": "career-clarity",
+      "stageNote": "International experience and credentials are valued equally. Checks focus on aligning formatting, terminology, and privacy conventions with Canadian hiring expectations."
+    }
+  },
+  "categories": [
+    {
+      "id": "ats",
+      "label": "ATS Compatibility",
+      "maxPoints": 20,
+      "description": "Evaluates whether applicant tracking systems can accurately parse your text, headings, contact details, and layout.",
+      "checks": [
+        {
+          "id": "extractable_text",
+          "label": "Clean Extractable Text",
+          "maxPoints": 5,
+          "deductionReason": "Document text was sparse, image-based, or contained unreadable symbol fragments that ATS parsers often skip."
+        },
+        {
+          "id": "standard_headings",
+          "label": "Recognizable Section Headings",
+          "maxPoints": 5,
+          "deductionReason": "One or more standard headings (such as Experience, Education, Skills, or Summary) were missing or phrased unconventionally."
+        },
+        {
+          "id": "layout_and_table_safety",
+          "label": "ATS-Safe Layout (No Complex Tables/Columns)",
+          "maxPoints": 5,
+          "deductionReason": "Formatting signals suggest multi-column layouts, tables, text boxes, or heavy graphics that can scramble reading order in older ATS systems."
+        },
+        {
+          "id": "contact_and_canadian_privacy_hygiene",
+          "label": "Contact Clarity & Canadian Privacy Standards",
+          "maxPoints": 5,
+          "deductionReason": "Missing core contact details (email, phone, or city/province) or included personal details unnecessary on Canadian résumés (such as photo, DOB, SIN, or marital status)."
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "label": "Professional Presentation",
+      "maxPoints": 15,
+      "description": "Evaluates readability, organization, consistent formatting, section order, and length appropriate to your career stage.",
+      "checks": [
+        {
+          "id": "career_stage_length_fit",
+          "label": "Appropriate Length for Career Stage",
+          "maxPoints": 4,
+          "deductionReason": "Document length falls noticeably outside the typical Canadian range for your selected career stage."
+        },
+        {
+          "id": "section_order_and_hierarchy",
+          "label": "Logical Section Order & Scannability",
+          "maxPoints": 4,
+          "deductionReason": "Section flow or visual hierarchy makes it harder for a recruiter to spot your strongest qualifications in a quick first scan."
+        },
+        {
+          "id": "date_and_format_consistency",
+          "label": "Consistent Date & Bullet Formatting",
+          "maxPoints": 4,
+          "deductionReason": "Date styles (for example, mixing 03/2022 with Mar 2022) or bullet punctuation styles vary across sections."
+        },
+        {
+          "id": "readability_and_bullet_balance",
+          "label": "Readable Bullet Density & Whitespace",
+          "maxPoints": 3,
+          "deductionReason": "Dense text blocks or overly long bullets reduce quick skimmability for hiring managers."
+        }
+      ]
+    },
+    {
+      "id": "grammar",
+      "label": "Grammar & Writing Quality",
+      "maxPoints": 15,
+      "description": "Evaluates Canadian English spelling, tense consistency, concise phrasing, and removal of filler or excessive repetition.",
+      "checks": [
+        {
+          "id": "canadian_english_conventions",
+          "label": "Canadian English Spelling Consistency",
+          "maxPoints": 4,
+          "deductionReason": "Mixed or non-Canadian spelling conventions detected (for example, color/colour, organize/organise inconsistency, or center/centre)."
+        },
+        {
+          "id": "tense_and_mechanics_consistency",
+          "label": "Verb Tense & Punctuation Consistency",
+          "maxPoints": 4,
+          "deductionReason": "Inconsistent verb tenses across past roles, pronoun drift (such as 'I' or 'my'), or mechanical punctuation issues were flagged."
+        },
+        {
+          "id": "clarity_and_vague_filler_check",
+          "label": "Specific Language Over Vague Filler",
+          "maxPoints": 4,
+          "deductionReason": "Generic buzzwords or filler phrases (such as 'hard worker', 'detail-oriented team player', or 'duties included') dilute stronger evidence."
+        },
+        {
+          "id": "repetition_control",
+          "label": "Varied Action Verbs & Low Repetition",
+          "maxPoints": 3,
+          "deductionReason": "Repeated opening verbs or duplicated phrasing across consecutive bullets make accomplishments blend together."
+        }
+      ]
+    },
+    {
+      "id": "impact",
+      "label": "Achievements & Impact",
+      "maxPoints": 25,
+      "description": "Evaluates whether the résumé demonstrates accomplishments, ownership, scope, leadership, and career progression—valuing both measurable metrics and clear qualitative outcomes.",
+      "checks": [
+        {
+          "id": "accomplishments_over_duties",
+          "label": "Accomplishments Over Generic Responsibilities",
+          "maxPoints": 8,
+          "deductionReason": "A high share of bullets read like job descriptions ('responsible for...') rather than highlighting outcomes, improvements, or deliverables."
+        },
+        {
+          "id": "evidence_of_impact_metrics_or_scope",
+          "label": "Evidence of Impact (Measurable Results or Clear Scope)",
+          "maxPoints": 8,
+          "deductionReason": "Few bullets specify measurable results OR clear qualitative scope (such as complexity, stakeholder reach, service quality, or volume). Non-quantifiable wins are credited when scope and outcome are clear."
+        },
+        {
+          "id": "leadership_and_ownership_verbs",
+          "label": "Ownership, Initiative & Leadership Signals",
+          "maxPoints": 5,
+          "deductionReason": "Passive openings weaken ownership. Stronger action verbs help clarify what you led, improved, built, or resolved."
+        },
+        {
+          "id": "career_progression_and_responsibility",
+          "label": "Progression & Scope of Responsibility",
+          "maxPoints": 4,
+          "deductionReason": "Growth in responsibility, complexity, or core contributions across roles is not clearly surfaced (note: employment gaps are never automatically penalized)."
+        }
+      ]
+    },
+    {
+      "id": "positioning",
+      "label": "Career Positioning",
+      "maxPoints": 25,
+      "description": "Evaluates how clearly your document communicates what you bring to an employer, your operating level, and the opportunities you are targeting.",
+      "checks": [
+        {
+          "id": "target_value_proposition_and_headline",
+          "label": "Clear Headline & Targeted Value Summary",
+          "maxPoints": 7,
+          "deductionReason": "Missing a targeted headline/professional summary, or opening with a generic objective statement instead of employer-focused value."
+        },
+        {
+          "id": "operating_level_and_scope_clarity",
+          "label": "Clear Operating Level & Role Alignment",
+          "maxPoints": 6,
+          "deductionReason": "Recruiters may have to guess what seniority level or scope of role you are targeting based on your opening and role framing."
+        },
+        {
+          "id": "transferable_and_core_skills_focus",
+          "label": "Focused Core & Transferable Skills",
+          "maxPoints": 6,
+          "deductionReason": "Skills are either missing, buried, or scattered across unrelated areas without connecting cleanly to your target direction."
+        },
+        {
+          "id": "canadian_and_international_credential_recognition",
+          "label": "Credential & Experience Clarity (Canadian & International)",
+          "maxPoints": 6,
+          "deductionReason": "Credentials, certifications, or education could be formatted more clearly for Canadian recruiters (Canadian and international credentials are weighted equally)."
+        }
+      ]
+    }
+  ],
+  "canadianStandardsFlags": [
+    {
+      "id": "unnecessary_personal_info",
+      "severity": "advisory_or_deduction",
+      "label": "Unnecessary Personal Information",
+      "items": [
+        "Date of birth / age",
+        "SIN / government ID",
+        "Marital status",
+        "Headshot or photo",
+        "Nationality / visa status"
+      ],
+      "guidance": "In Canada, employers follow human-rights hiring practices and expect résumés to exclude photos, age, SIN, marital status, or personal identifiers."
+    },
+    {
+      "id": "generic_objective",
+      "severity": "deduction",
+      "label": "Generic Objective Statement",
+      "guidance": "Replace generic objectives ('Seeking a challenging role...') with a 2–3 line professional summary highlighting your value and target focus."
+    },
+    {
+      "id": "references_line",
+      "severity": "advisory",
+      "label": "References Available Upon Request",
+      "guidance": "This line is no longer needed on Canadian résumés; employers assume references are available later in the process."
+    },
+    {
+      "id": "full_street_address",
+      "severity": "advisory",
+      "label": "Full Street Address Included",
+      "guidance": "City and Province (for example, Toronto, ON or Peterborough, ON) is the modern Canadian privacy standard."
+    },
+    {
+      "id": "international_credentials",
+      "severity": "positive_recognition",
+      "label": "International Credentials & Global Experience",
+      "guidance": "International degrees, licenses, and work history are fully recognized. Adding brief Canadian context (such as ECA/WES status or organization scale where helpful) can make them immediately clear to local hiring managers."
+    }
+  ],
+  "jobAlignment": {
+    "enabled": true,
+    "scoredSeparatelyFromResumeQuality": true,
+    "maxPoints": 100,
+    "buckets": {
+      "matched": "Reflected in Your Résumé",
+      "partial": "Partially Reflected / Worth Making More Explicit",
+      "notMentioned": "Not Yet Mentioned in This Document"
+    },
+    "neutralNote": "Terms listed under 'Not Yet Mentioned' simply did not appear in the uploaded document text—this does not assume you lack the skill or qualification."
+  },
+  "recommendationPolicy": {
+    "placement": "after_full_feedback",
+    "maxPriorityImprovements": 3,
+    "beforeAfterPolicy": "Provide practical rewrite patterns using neutral placeholders ([metric], [stakeholder group], [outcome])—never invent numbers, titles, or experience the candidate did not state.",
+    "routingOverrides": {
+      "lowPositioningTriggerPct": 65,
+      "lowPositioningCoachingId": "career-clarity",
+      "highScoreFreeResourceThreshold": 85
+    }
+  }
+}
