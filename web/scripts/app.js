@@ -1,0 +1,457 @@
+/**
+ * @file    web/scripts/app.js
+ * @purpose Main browser controller for the JB Career Solutions Free Canadian
+ *          Résumé Scorecard. Handles file upload, browser-side parsing,
+ *          deterministic 100-point scoring, separate job alignment, branded
+ *          PDF download, and zero-PII Google Analytics / MonsterInsights events.
+ * @version 1.0.0
+ */
+
+import BRAND_CONFIG from "../core/config/brand.config.js";
+import parseResumeInput from "../core/parsers/document-parser.js";
+import scoreResume from "../core/engine/score-resume.js";
+import assessJobAlignment from "../core/engine/alignment/job-alignment.js";
+import downloadBrandedPdfReport from "./pdf-report.js";
+
+const state = {
+  selectedFile: null,
+  lastReport: null,
+  lastAlignment: null,
+  resourcesPromise: null,
+};
+
+const el = {
+  form: document.getElementById("jb-scorecard-form"),
+  dropzone: document.getElementById("jb-dropzone"),
+  fileInput: document.getElementById("jb-resume-file"),
+  fileSelectedPill: document.getElementById("jb-file-selected"),
+  pasteFallback: document.getElementById("jb-paste-fallback"),
+  resumeTextarea: document.getElementById("jb-resume-text"),
+  jobPostingTextarea: document.getElementById("jb-job-posting"),
+  statusAlert: document.getElementById("jb-status-alert"),
+  analyzeBtn: document.getElementById("jb-analyze-btn"),
+  resetBtn: document.getElementById("jb-reset-btn"),
+  resultsSection: document.getElementById("jb-results-section"),
+  disclaimerText: document.getElementById("jb-disclaimer-text"),
+  scoreRing: document.getElementById("jb-score-ring"),
+  overallScore: document.getElementById("jb-overall-score"),
+  stageBadge: document.getElementById("jb-stage-badge"),
+  bandLabel: document.getElementById("jb-score-band-label"),
+  bandSummary: document.getElementById("jb-score-band-summary"),
+  stageNote: document.getElementById("jb-stage-context-note"),
+  downloadPdfBtn: document.getElementById("jb-download-pdf-btn"),
+  rescanBtn: document.getElementById("jb-rescan-btn"),
+  categoryCards: document.getElementById("jb-category-cards"),
+  strengthsList: document.getElementById("jb-strengths-list"),
+  canadianList: document.getElementById("jb-canadian-list"),
+  alignmentPanel: document.getElementById("jb-alignment-panel"),
+  alignmentNote: document.getElementById("jb-alignment-note"),
+  alignmentScore: document.getElementById("jb-alignment-score"),
+  alignMatched: document.getElementById("jb-align-matched"),
+  alignPartial: document.getElementById("jb-align-partial"),
+  alignMissing: document.getElementById("jb-align-missing"),
+  priorityCards: document.getElementById("jb-priority-cards"),
+  recRationale: document.getElementById("jb-recommendation-rationale"),
+  serviceRecs: document.getElementById("jb-service-recommendations"),
+};
+
+/**
+ * Privacy-first anonymous GA4 / MonsterInsights event tracker.
+ * Strictly strips any parameter not in BRAND_CONFIG.analytics.allowedAnonymousParams.
+ */
+function trackAnonymousEvent(eventKey, rawParams = {}) {
+  if (!BRAND_CONFIG.analytics?.enabled) return;
+  const eventName = BRAND_CONFIG.analytics.events?.[eventKey];
+  if (!eventName) return;
+
+  const allowed = new Set(BRAND_CONFIG.analytics.allowedAnonymousParams || []);
+  const safeParams = {};
+  for (const [k, v] of Object.entries(rawParams)) {
+    if (allowed.has(k) && v !== undefined && v !== null) {
+      safeParams[k] = String(v).slice(0, 64);
+    }
+  }
+
+  try {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", eventName, safeParams);
+    } else if (typeof window.__gaTracker === "function") {
+      window.__gaTracker("send", "event", "JB Resume Scorecard", eventName, safeParams.cta_location || safeParams.score_band || "");
+    } else if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({ event: eventName, ...safeParams });
+    }
+  } catch {
+    // Analytics must never interrupt user experience
+  }
+}
+
+async function loadEditableResources() {
+  if (!state.resourcesPromise) {
+    const rubricUrl = new URL("../core/config/rubric.config.json", import.meta.url);
+    const caUrl = new URL("../core/dictionaries/canadian-english.json", import.meta.url);
+    const lexUrl = new URL("../core/dictionaries/recruiting-lexicon.json", import.meta.url);
+
+    state.resourcesPromise = Promise.all([
+      fetch(rubricUrl).then((r) => {
+        if (!r.ok) throw new Error("Unable to load rubric.config.json");
+        return r.json();
+      }),
+      fetch(caUrl).then((r) => {
+        if (!r.ok) throw new Error("Unable to load canadian-english.json");
+        return r.json();
+      }),
+      fetch(lexUrl).then((r) => {
+        if (!r.ok) throw new Error("Unable to load recruiting-lexicon.json");
+        return r.json();
+      }),
+    ]).then(([rubricConfig, canadianDict, recruitingLexicon]) => ({
+      rubricConfig,
+      canadianDict,
+      recruitingLexicon,
+    }));
+  }
+  return state.resourcesPromise;
+}
+
+function showAlert(message, type = "warning") {
+  if (!el.statusAlert) return;
+  el.statusAlert.textContent = message;
+  el.statusAlert.className = `jb-alert ${type === "error" ? "jb-alert--error" : type === "info" ? "jb-alert--info" : ""}`.trim();
+  el.statusAlert.hidden = false;
+}
+
+function clearAlert() {
+  if (!el.statusAlert) return;
+  el.statusAlert.hidden = true;
+  el.statusAlert.textContent = "";
+}
+
+function getSelectedCareerStage() {
+  const checked = el.form?.querySelector('input[name="careerStage"]:checked');
+  return checked ? checked.value : "unspecified";
+}
+
+function setSelectedFile(file) {
+  state.selectedFile = file || null;
+  if (file) {
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    el.fileSelectedPill.textContent = `Selected: ${file.name} (${sizeKb} KB)`;
+    el.fileSelectedPill.hidden = false;
+    el.resetBtn.hidden = false;
+    clearAlert();
+  } else {
+    el.fileSelectedPill.hidden = true;
+    el.fileSelectedPill.textContent = "";
+  }
+}
+
+function escapeHtml(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function tierForPercent(pct) {
+  if (pct >= 85) return "strong";
+  if (pct >= 70) return "solid";
+  if (pct >= 55) return "developing";
+  return "priority";
+}
+
+function renderChipGroup(container, items, modifierClass = "") {
+  if (!container) return;
+  if (!items || items.length === 0) {
+    container.innerHTML = `<span class="jb-chip">None flagged</span>`;
+    return;
+  }
+  container.innerHTML = items
+    .map((item) => `<span class="jb-chip ${modifierClass}">${escapeHtml(item)}</span>`)
+    .join("");
+}
+
+function renderResults(report, alignment) {
+  el.disclaimerText.textContent = report.disclaimer;
+  el.overallScore.textContent = String(report.overallScore);
+  el.scoreRing.style.setProperty("--jb-score-pct", `${report.overallScore}%`);
+  el.stageBadge.textContent = `Career Stage Context: ${report.careerStageLabel}`;
+  el.bandLabel.textContent = report.scoreBand.label;
+  el.bandSummary.textContent = report.scoreBand.summary;
+  el.stageNote.textContent = report.stageContextNote;
+
+  // Category Cards with Transparent Check Breakdowns
+  el.categoryCards.innerHTML = report.categories
+    .map((cat) => {
+      const tier = tierForPercent(cat.percent);
+      const checksHtml = cat.checks
+        .map(
+          (ch) => `
+            <div class="jb-check-row">
+              <div class="jb-check-row__head">
+                <span>${escapeHtml(ch.label)}</span>
+                <span>${ch.score} / ${ch.maxPoints}</span>
+              </div>
+              <p class="jb-check-row__reason">${escapeHtml(ch.reason)}</p>
+            </div>
+          `
+        )
+        .join("");
+
+      return `
+        <article class="jb-cat-card">
+          <div class="jb-cat-card__top">
+            <h4 class="jb-cat-card__title">${escapeHtml(cat.label)}</h4>
+            <span class="jb-cat-card__score">${cat.score} / ${cat.maxPoints} pts</span>
+          </div>
+          <p class="jb-card__body">${escapeHtml(cat.description)}</p>
+          <div class="jb-progress" role="progressbar" aria-valuenow="${cat.score}" aria-valuemin="0" aria-valuemax="${cat.maxPoints}" aria-label="${escapeHtml(cat.label)} score">
+            <div class="jb-progress__fill" data-tier="${tier}" style="width: ${cat.percent}%;"></div>
+          </div>
+          <details class="jb-disclosure" open>
+            <summary class="jb-disclosure__summary">View scoring details (${cat.percent}%)</summary>
+            <div class="jb-disclosure__body jb-cat-checks">${checksHtml}</div>
+          </details>
+        </article>
+      `;
+    })
+    .join("");
+
+  // Strengths & Canadian Standards
+  el.strengthsList.innerHTML = report.strengths
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join("");
+
+  el.canadianList.innerHTML = report.canadianStandardsNotes
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join("");
+
+  // Separate Job-Posting Alignment Panel
+  if (alignment) {
+    el.alignmentPanel.hidden = false;
+    el.alignmentNote.textContent = alignment.neutralNote;
+    el.alignmentScore.textContent =
+      alignment.hasEnoughData && alignment.scorePercent !== null
+        ? `${alignment.scorePercent}%`
+        : "—";
+    renderChipGroup(el.alignMatched, alignment.matched, "jb-chip--match");
+    renderChipGroup(el.alignPartial, alignment.partial, "jb-chip--partial");
+    renderChipGroup(el.alignMissing, alignment.notMentioned, "");
+  } else {
+    el.alignmentPanel.hidden = true;
+  }
+
+  // Top 3 Priority Improvements
+  el.priorityCards.innerHTML = report.priorityImprovements
+    .map(
+      (p) => `
+        <article class="jb-priority-card">
+          <span class="jb-priority-card__rank">Priority #${p.rank} • ${escapeHtml(p.categoryLabel)}</span>
+          <h4 class="jb-card__title">${escapeHtml(p.title)}</h4>
+          <p class="jb-card__body">${escapeHtml(p.action)}</p>
+          <div class="jb-before-after">
+            <div class="jb-before-after__before"><strong>Before:</strong> ${escapeHtml(p.before)}</div>
+            <div class="jb-before-after__after"><strong>Stronger Pattern:</strong> ${escapeHtml(p.after)}</div>
+          </div>
+        </article>
+      `
+    )
+    .join("");
+
+  // Post-Feedback Service Recommendations
+  el.recRationale.textContent = report.recommendations.rationale;
+  el.serviceRecs.innerHTML = report.recommendations.cards
+    .map(
+      (card) => `
+        <article class="jb-rec-card">
+          <div>
+            <span class="jb-rec-card__tag">${escapeHtml(card.tag)}</span>
+            <h4 class="jb-rec-card__name">${escapeHtml(card.name)}</h4>
+            <p class="jb-rec-card__price">${escapeHtml(card.priceLabel)}</p>
+            <p class="jb-rec-card__desc">${escapeHtml(card.description)}</p>
+          </div>
+          <a
+            class="jb-btn jb-btn--gold-outline jb-btn--sm"
+            href="${escapeHtml(card.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-jb-track="service_click"
+            data-jb-service-id="${escapeHtml(card.id)}"
+          >
+            ${escapeHtml(card.ctaLabel)}
+          </a>
+        </article>
+      `
+    )
+    .join("");
+
+  el.resultsSection.hidden = false;
+  el.resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function handleFormSubmit(event) {
+  event.preventDefault();
+  clearAlert();
+
+  const pastedText = el.resumeTextarea?.value || "";
+  const jobPostingText = el.jobPostingTextarea?.value || "";
+  const careerStage = getSelectedCareerStage();
+
+  if (!state.selectedFile && !pastedText.trim()) {
+    showAlert(
+      "Please upload a PDF or Word (.docx) résumé, or open the text box to paste your résumé text.",
+      "info"
+    );
+    return;
+  }
+
+  const originalBtnText = el.analyzeBtn.textContent;
+  el.analyzeBtn.disabled = true;
+  el.analyzeBtn.textContent = "Analysing Privately in Your Browser...";
+
+  try {
+    const [parsed, resources] = await Promise.all([
+      parseResumeInput({ file: state.selectedFile, pastedText }),
+      loadEditableResources(),
+    ]);
+
+    if (!parsed.ok) {
+      showAlert(parsed.warningMessage || "Could not read this document.", "warning");
+      if (parsed.isUnreadableOrScanned) {
+        if (el.pasteFallback) el.pasteFallback.open = true;
+        trackAnonymousEvent("unreadableFileDetected", {
+          file_type: parsed.fileExtension || "unknown",
+          career_stage: careerStage,
+        });
+      }
+      return;
+    }
+
+    const report = scoreResume({
+      parsedDocument: parsed,
+      careerStage,
+      rubricConfig: resources.rubricConfig,
+      canadianDict: resources.canadianDict,
+      recruitingLexicon: resources.recruitingLexicon,
+      brandConfig: BRAND_CONFIG,
+    });
+
+    const alignment = assessJobAlignment(
+      parsed.rawText,
+      jobPostingText,
+      resources.rubricConfig
+    );
+
+    state.lastReport = report;
+    state.lastAlignment = alignment;
+
+    renderResults(report, alignment);
+
+    trackAnonymousEvent("assessmentCompleted", {
+      career_stage: report.careerStageId,
+      score_band: report.scoreBand.id,
+      has_job_posting: Boolean(alignment),
+      file_type: parsed.fileExtension || "txt",
+    });
+  } catch (err) {
+    showAlert(
+      "Something went wrong while analysing your file locally. Please try pasting your résumé text below or refreshing the page.",
+      "error"
+    );
+    console.error("[JB Scorecard]", err);
+  } finally {
+    el.analyzeBtn.disabled = false;
+    el.analyzeBtn.textContent = originalBtnText;
+  }
+}
+
+function handleReset() {
+  el.form?.reset();
+  setSelectedFile(null);
+  clearAlert();
+  el.resetBtn.hidden = true;
+  el.resultsSection.hidden = true;
+  state.lastReport = null;
+  state.lastAlignment = null;
+  el.form?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function wireEvents() {
+  if (!el.form) return;
+
+  el.form.addEventListener("submit", handleFormSubmit);
+  el.resetBtn?.addEventListener("click", handleReset);
+  el.rescanBtn?.addEventListener("click", handleReset);
+
+  el.fileInput?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0] || null;
+    setSelectedFile(file);
+  });
+
+  // Drag-and-drop ergonomics
+  if (el.dropzone) {
+    ["dragenter", "dragover"].forEach((evt) => {
+      el.dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.dropzone.classList.add("is-dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      el.dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        el.dropzone.classList.remove("is-dragover");
+      });
+    });
+
+    el.dropzone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0] || null;
+      if (file) {
+        setSelectedFile(file);
+      }
+    });
+  }
+
+  // Branded PDF report download
+  el.downloadPdfBtn?.addEventListener("click", async () => {
+    if (!state.lastReport) return;
+    const origText = el.downloadPdfBtn.textContent;
+    el.downloadPdfBtn.disabled = true;
+    el.downloadPdfBtn.textContent = "Preparing Branded PDF...";
+    try {
+      await downloadBrandedPdfReport(state.lastReport, state.lastAlignment, BRAND_CONFIG);
+      trackAnonymousEvent("reportDownloaded", {
+        career_stage: state.lastReport.careerStageId,
+        score_band: state.lastReport.scoreBand.id,
+        has_job_posting: Boolean(state.lastAlignment),
+      });
+    } finally {
+      el.downloadPdfBtn.disabled = false;
+      el.downloadPdfBtn.textContent = origText;
+    }
+  });
+
+  // Delegated zero-PII CTA click tracking
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-jb-track]");
+    if (!target) return;
+    const action = target.getAttribute("data-jb-track");
+
+    if (action === "discovery_call") {
+      trackAnonymousEvent("discoveryCallClicked", {
+        cta_location: target.getAttribute("data-jb-cta-location") || "unknown",
+        career_stage: state.lastReport?.careerStageId || getSelectedCareerStage(),
+        score_band: state.lastReport?.scoreBand?.id || "pre_scan",
+      });
+    } else if (action === "service_click") {
+      trackAnonymousEvent("serviceClicked", {
+        recommended_service_id: target.getAttribute("data-jb-service-id") || "unknown",
+        career_stage: state.lastReport?.careerStageId || "unspecified",
+        score_band: state.lastReport?.scoreBand?.id || "unknown",
+      });
+    }
+  });
+}
+
+wireEvents();
