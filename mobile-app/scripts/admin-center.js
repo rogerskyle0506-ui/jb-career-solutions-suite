@@ -1,16 +1,17 @@
 /**
  * @file    mobile-app/scripts/admin-center.js
  * @purpose Controller for Jermaine's Split-Screen Admin Command Center.
- *          Connects the résumé reference pane to the deterministic 100-point
- *          scorer + 25-category Coach Intelligence Brief, and provides a
- *          searchable, verifiable SHA-256 audit log inspector.
- * @version 1.0.0 (Phase 4, Drop 1)
+ *          Supports PDF, DOCX, and TXT résumés, all 6 career stages, optional
+ *          job-posting alignment, 25-category Coach Brief generation, and
+ *          SHA-256 hash-chained audit inspection.
+ * @version 1.1.0 (Phase 4, Drop 2 — Path & Verification Bug Fixes)
  */
 
-import BRAND_CONFIG from "../../core/config/brand.config.js";
-import { normalizeResumeText } from "../../core/parsers/document-parser.js";
-import scoreResume from "../../core/engine/score-resume.js";
-import buildCoachIntelligenceBrief from "../../core/engine/coach-brief.js";
+import BRAND_CONFIG from "../core/config/brand.config.js";
+import parseResumeInput, { normalizeResumeText } from "../core/parsers/document-parser.js";
+import scoreResume from "../core/engine/score-resume.js";
+import assessJobAlignment from "../core/engine/alignment/job-alignment.js";
+import buildCoachIntelligenceBrief from "../core/engine/coach-brief.js";
 import { verifyAuditChainIntegrity, logSecurityEvent } from "../security/audit-logger.js";
 
 const AUDIT_STORAGE_KEY = "jb_app_security_audit_chain_v1";
@@ -34,7 +35,9 @@ PMP Certification | 2020`;
 const el = {
   alert: document.getElementById("jb-admin-alert"),
   resumeInput: document.getElementById("jb-admin-resume-input"),
-  txtInput: document.getElementById("jb-admin-txt-input"),
+  jobInput: document.getElementById("jb-admin-job-input"),
+  stageSelect: document.getElementById("jb-admin-stage-select"),
+  fileInput: document.getElementById("jb-admin-file-input"),
   buildBtn: document.getElementById("jb-admin-build-brief-btn"),
   clearBtn: document.getElementById("jb-admin-clear-resume-btn"),
   loadSampleBtn: document.getElementById("jb-admin-load-sample-btn"),
@@ -73,10 +76,14 @@ function showAlert(msg, variant = "info") {
 
 async function loadResources() {
   if (!resourcesCache) {
+    const rubricUrl = new URL("../core/config/rubric.config.json", import.meta.url);
+    const caUrl = new URL("../core/dictionaries/canadian-english.json", import.meta.url);
+    const lexUrl = new URL("../core/dictionaries/recruiting-lexicon.json", import.meta.url);
+
     const [rubricConfig, canadianDict, recruitingLexicon] = await Promise.all([
-      fetch("../../core/config/rubric.config.json").then((r) => r.json()),
-      fetch("../../core/dictionaries/canadian-english.json").then((r) => r.json()),
-      fetch("../../core/dictionaries/recruiting-lexicon.json").then((r) => r.json()),
+      fetch(rubricUrl).then((r) => r.json()),
+      fetch(caUrl).then((r) => r.json()),
+      fetch(lexUrl).then((r) => r.json()),
     ]);
     resourcesCache = { rubricConfig, canadianDict, recruitingLexicon };
   }
@@ -87,7 +94,7 @@ function renderBriefTable() {
   if (!el.briefTbody) return;
   if (!currentBrief || !Array.isArray(currentBrief.categories)) {
     el.briefTbody.innerHTML =
-      '<tr><th>Status</th><td>Load or paste a résumé on the left and click <strong>Generate 25-Point Brief</strong>.</td></tr>';
+      '<tr><th>Status</th><td>Upload a PDF/DOCX/TXT résumé or paste text on the left, then click <strong>Generate 25-Point Brief</strong>.</td></tr>';
     return;
   }
 
@@ -162,37 +169,56 @@ function renderAuditInspector() {
     .join("");
 }
 
-async function generateBriefFromText(rawText) {
-  const clean = String(rawText || "").trim();
-  if (clean.length < 20) {
-    showAlert("Paste or load a fuller résumé text before generating the 25-point brief.", "error");
-    return;
-  }
+async function generateBriefFromParsed(parsed) {
   const { rubricConfig, canadianDict, recruitingLexicon } = await loadResources();
-  const parsed = normalizeResumeText(clean);
+  const careerStage = el.stageSelect?.value || "experienced_professional";
+  const jobPostingText = (el.jobInput?.value || "").trim();
+
   const report = scoreResume({
     parsedDocument: parsed,
-    careerStage: "experienced_professional",
+    careerStage,
     rubricConfig,
     canadianDict,
     recruitingLexicon,
     brandConfig: BRAND_CONFIG,
   });
+
+  const alignment = jobPostingText
+    ? assessJobAlignment(parsed.rawText, jobPostingText, rubricConfig)
+    : null;
+
   currentBrief = buildCoachIntelligenceBrief({
     parsedDocument: parsed,
     publicReport: report,
-    alignmentResult: null,
+    alignmentResult: alignment,
   });
+
   renderBriefTable();
-  showAlert(`Generated ${currentBrief.categoriesCount}-category Coach Intelligence Brief (${report.overallScore}/100).`, "info");
-  await logSecurityEvent({
-    action: "admin_brief_generated",
-    severity: "info",
-    userId: "admin_console",
-    sessionId: "split_screen",
-    meta: { categories: currentBrief.categoriesCount },
-  });
-  renderAuditInspector();
+  showAlert(
+    `Generated ${currentBrief.categoriesCount}-category Coach Intelligence Brief (${report.overallScore}/100 — ${report.careerStageLabel}).`,
+    "info"
+  );
+
+  if (window.crypto && window.crypto.subtle) {
+    await logSecurityEvent({
+      action: "admin_brief_generated",
+      severity: "info",
+      userId: "admin_console",
+      sessionId: "split_screen",
+      meta: { categories: currentBrief.categoriesCount, careerStage },
+    });
+    renderAuditInspector();
+  }
+}
+
+async function generateBriefFromText(rawText) {
+  const clean = String(rawText || "").trim();
+  if (clean.length < 20) {
+    showAlert("Upload a PDF/DOCX/TXT résumé or paste fuller text before generating the 25-point brief.", "error");
+    return;
+  }
+  const parsed = normalizeResumeText(clean);
+  await generateBriefFromParsed(parsed);
 }
 
 function setSubtab(which) {
@@ -213,6 +239,8 @@ el.auditSeverity?.addEventListener("change", renderAuditInspector);
 el.buildBtn?.addEventListener("click", () => generateBriefFromText(el.resumeInput?.value || ""));
 el.clearBtn?.addEventListener("click", () => {
   if (el.resumeInput) el.resumeInput.value = "";
+  if (el.jobInput) el.jobInput.value = "";
+  if (el.fileInput) el.fileInput.value = "";
   currentBrief = null;
   renderBriefTable();
 });
@@ -222,12 +250,28 @@ el.loadSampleBtn?.addEventListener("click", () => {
   generateBriefFromText(SAMPLE_RESUME);
 });
 
-el.txtInput?.addEventListener("change", async (e) => {
+el.fileInput?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
-  const text = await file.text();
-  if (el.resumeInput) el.resumeInput.value = text;
-  generateBriefFromText(text);
+  try {
+    if (file.name.toLowerCase().endsWith(".txt")) {
+      const text = await file.text();
+      if (el.resumeInput) el.resumeInput.value = text;
+      await generateBriefFromText(text);
+    } else {
+      showAlert(`Reading ${file.name} locally in your browser…`, "info");
+      const parsed = await parseResumeInput({ file, pastedText: "" });
+      if (!parsed.ok) {
+        showAlert(parsed.warningMessage || "Could not extract text from this file.", "error");
+        return;
+      }
+      if (el.resumeInput) el.resumeInput.value = parsed.rawText;
+      await generateBriefFromParsed(parsed);
+    }
+  } catch (err) {
+    showAlert("Unable to read that file. Try pasting the résumé text directly.", "error");
+    console.error("[JB Admin Center]", err);
+  }
 });
 
 el.exportBriefBtn?.addEventListener("click", () => {
@@ -249,14 +293,15 @@ el.exportBriefBtn?.addEventListener("click", () => {
 
 el.verifyBtn?.addEventListener("click", async () => {
   const res = await verifyAuditChainIntegrity();
+  const count = res.totalEntries ?? 0;
   if (el.chainBadge) {
-    el.chainBadge.textContent = res.valid ? `Chain Valid (${res.total})` : `Broken @ ${res.brokenAtIndex}`;
+    el.chainBadge.textContent = res.valid ? `Chain Valid (${count})` : `Broken @ ${res.brokenAtIndex}`;
     el.chainBadge.dataset.state = res.valid ? "unlocked" : "locked";
   }
   showAlert(
     res.valid
-      ? `Audit hash chain verified: all ${res.total} entries intact.`
-      : `Audit hash chain broken at index ${res.brokenAtIndex}.`,
+      ? `Audit hash chain verified: all ${count} entries intact.`
+      : `Audit hash chain broken at index ${res.brokenAtIndex} of ${count}.`,
     res.valid ? "info" : "error"
   );
   renderAuditInspector();
