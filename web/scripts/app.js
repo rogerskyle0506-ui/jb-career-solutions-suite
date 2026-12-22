@@ -4,7 +4,7 @@
  *          Résumé Scorecard. Handles file upload, browser-side parsing,
  *          deterministic 100-point scoring, separate job alignment, branded
  *          PDF download, and zero-PII Google Analytics / MonsterInsights events.
- * @version 1.0.0
+ * @version 1.3.0 (Legacy WebView Submit + Double-Tap Guard + Retry Recovery)
  */
 
 import BRAND_CONFIG from "../core/config/brand.config.js";
@@ -49,6 +49,7 @@ const state = {
   lastAlignment: null,
   lastCoachBrief: null,
   resourcesPromise: null,
+  isAnalyzing: false,
 };
 
 const el = {
@@ -161,11 +162,16 @@ async function loadEditableResources() {
         if (!r.ok) throw new Error("Unable to load recruiting-lexicon.json");
         return r.json();
       }),
-    ]).then(([rubricConfig, canadianDict, recruitingLexicon]) => ({
-      rubricConfig,
-      canadianDict,
-      recruitingLexicon,
-    }));
+    ])
+      .then(([rubricConfig, canadianDict, recruitingLexicon]) => ({
+        rubricConfig,
+        canadianDict,
+        recruitingLexicon,
+      }))
+      .catch((err) => {
+        state.resourcesPromise = null; // Never poison cache on transient error
+        throw err;
+      });
   }
   return state.resourcesPromise;
 }
@@ -347,7 +353,10 @@ function renderResults(report, alignment) {
 }
 
 async function handleFormSubmit(event) {
-  event.preventDefault();
+  if (event && typeof event.preventDefault === "function") {
+    event.preventDefault();
+  }
+  if (state.isAnalyzing) return;
   clearAlert();
 
   const pastedText = el.resumeTextarea?.value || "";
@@ -362,6 +371,7 @@ async function handleFormSubmit(event) {
     return;
   }
 
+  state.isAnalyzing = true;
   const originalBtnText = el.analyzeBtn.textContent;
   el.analyzeBtn.disabled = true;
   el.analyzeBtn.textContent = "Analysing Privately in Your Browser...";
@@ -423,6 +433,7 @@ async function handleFormSubmit(event) {
     );
     console.error("[JB Scorecard]", err);
   } finally {
+    state.isAnalyzing = false;
     el.analyzeBtn.disabled = false;
     el.analyzeBtn.textContent = originalBtnText;
   }
@@ -529,7 +540,11 @@ function wireEvents() {
     const expRadio = el.form?.querySelector('input[name="careerStage"][value="experienced_professional"]');
     if (expRadio) expRadio.checked = true;
     if (el.resetBtn) el.resetBtn.hidden = false;
-    el.form?.requestSubmit();
+    if (el.form && typeof el.form.requestSubmit === "function") {
+      el.form.requestSubmit();
+    } else {
+      handleFormSubmit({ preventDefault() {} });
+    }
   });
 
   el.handoffForm?.addEventListener("submit", handleCoachHandoffSubmit);
