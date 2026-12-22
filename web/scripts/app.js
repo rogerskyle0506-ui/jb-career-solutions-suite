@@ -12,11 +12,13 @@ import parseResumeInput from "../core/parsers/document-parser.js";
 import scoreResume from "../core/engine/score-resume.js";
 import assessJobAlignment from "../core/engine/alignment/job-alignment.js";
 import downloadBrandedPdfReport from "./pdf-report.js";
+import buildCoachIntelligenceBrief from "../core/engine/coach-brief.js";
 
 const state = {
   selectedFile: null,
   lastReport: null,
   lastAlignment: null,
+  lastCoachBrief: null,
   resourcesPromise: null,
 };
 
@@ -53,6 +55,12 @@ const el = {
   priorityCards: document.getElementById("jb-priority-cards"),
   recRationale: document.getElementById("jb-recommendation-rationale"),
   serviceRecs: document.getElementById("jb-service-recommendations"),
+  handoffForm: document.getElementById("jb-handoff-form"),
+  handoffName: document.getElementById("jb-handoff-name"),
+  handoffEmail: document.getElementById("jb-handoff-email"),
+  handoffConsent: document.getElementById("jb-handoff-consent"),
+  handoffBtn: document.getElementById("jb-handoff-btn"),
+  handoffStatus: document.getElementById("jb-handoff-status"),
 };
 
 /**
@@ -345,6 +353,11 @@ async function handleFormSubmit(event) {
 
     state.lastReport = report;
     state.lastAlignment = alignment;
+    state.lastCoachBrief = buildCoachIntelligenceBrief({
+      parsedDocument: parsed,
+      publicReport: report,
+      alignmentResult: alignment,
+    });
 
     renderResults(report, alignment);
 
@@ -374,13 +387,92 @@ function handleReset() {
   el.resultsSection.hidden = true;
   state.lastReport = null;
   state.lastAlignment = null;
+  state.lastCoachBrief = null;
+  el.handoffForm?.reset();
+  if (el.handoffStatus) {
+    el.handoffStatus.hidden = true;
+    el.handoffStatus.textContent = "";
+  }
   el.form?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+
+function showHandoffStatus(message, type = "info") {
+  if (!el.handoffStatus) return;
+  el.handoffStatus.textContent = message;
+  el.handoffStatus.className = `jb-alert ${type === "error" ? "jb-alert--error" : "jb-alert--info"}`.trim();
+  el.handoffStatus.hidden = false;
+}
+
+async function handleCoachHandoffSubmit(event) {
+  event.preventDefault();
+  if (!state.lastCoachBrief) {
+    showHandoffStatus("Please generate your scorecard first before sending it to Jermaine.", "error");
+    return;
+  }
+  if (!el.handoffConsent?.checked) {
+    showHandoffStatus("Please check the consent box above before sending your résumé and report.", "error");
+    return;
+  }
+
+  const endpoint = window.JB_SCORECARD_WP?.handoffEndpoint;
+  const nonce = window.JB_SCORECARD_WP?.nonce || "";
+
+  if (!endpoint) {
+    showHandoffStatus(
+      "Preview Mode: Direct email delivery with your résumé attachment activates automatically once installed on jbcareersolutions.com via WordPress. In the meantime, you can download your PDF report above and email it to jermaine@jbcareersolutions.com.",
+      "info"
+    );
+    return;
+  }
+
+  const origText = el.handoffBtn.textContent;
+  el.handoffBtn.disabled = true;
+  el.handoffBtn.textContent = "Sending Securely to Jermaine...";
+
+  try {
+    const formData = new FormData();
+    formData.append("consent", "true");
+    formData.append("clientName", (el.handoffName?.value || "").trim());
+    formData.append("clientEmail", (el.handoffEmail?.value || "").trim());
+    formData.append("coachBriefJson", JSON.stringify(state.lastCoachBrief));
+    if (state.selectedFile) {
+      formData.append("resumeFile", state.selectedFile, state.selectedFile.name);
+    }
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: nonce ? { "X-WP-Nonce": nonce } : {},
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Unable to send at this moment.");
+    }
+
+    showHandoffStatus(
+      "Sent! Jermaine has received your résumé and private coach brief—and no copy was stored on the website.",
+      "info"
+    );
+    el.handoffForm?.reset();
+  } catch (err) {
+    showHandoffStatus(
+      "We could not complete the email handoff right now. You can download your branded PDF report above and email it directly to jermaine@jbcareersolutions.com.",
+      "error"
+    );
+    console.error("[JB Coach Handoff]", err);
+  } finally {
+    el.handoffBtn.disabled = false;
+    el.handoffBtn.textContent = origText;
+  }
 }
 
 function wireEvents() {
   if (!el.form) return;
 
   el.form.addEventListener("submit", handleFormSubmit);
+  el.handoffForm?.addEventListener("submit", handleCoachHandoffSubmit);
   el.resetBtn?.addEventListener("click", handleReset);
   el.rescanBtn?.addEventListener("click", handleReset);
 
