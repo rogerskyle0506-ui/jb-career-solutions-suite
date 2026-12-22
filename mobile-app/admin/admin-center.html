@@ -4,10 +4,10 @@
   <!--
     @file    mobile-app/admin/admin-center.html
     @purpose Split-Screen Admin Command Center for Jermaine Brown
-             (JB Career Solutions). Left pane: original résumé viewer /
-             inspector. Right pane: 25-category Coach Intelligence Brief,
-             searchable/filterable hash-chained audit log, and JSON export.
-    @version 1.0.0 (Phase 4, Drop 1)
+             (JB Career Solutions). Left pane: PDF/DOCX/TXT résumé viewer &
+             career-stage/job-posting controls. Right pane: 25-category Coach
+             Intelligence Brief, searchable hash-chained audit log, and export.
+    @version 1.1.0 (Phase 4, Drop 2)
   -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -63,7 +63,7 @@
     }
     .jb-resume-preview {
       width: 100%;
-      min-height: 440px;
+      min-height: 360px;
       padding: 1rem;
       background: var(--jb-charcoal);
       color: var(--jb-cream);
@@ -145,6 +145,37 @@
       color: var(--jb-muted-cream);
       word-break: break-all;
     }
+    .jb-vault-badge {
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--jb-gold-border);
+      background: var(--jb-surface-2);
+      color: var(--jb-gold-bright);
+    }
+    .jb-vault-badge[data-state="unlocked"] {
+      border-color: rgba(70, 196, 140, 0.55);
+      background: rgba(70, 196, 140, 0.14);
+      color: #46c48c;
+    }
+    .jb-audit-item__sev {
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .jb-audit-item__sev--info {
+      background: rgba(200, 162, 74, 0.16);
+      color: var(--jb-gold-bright);
+    }
+    .jb-audit-item__sev--warn,
+    .jb-audit-item__sev--error {
+      background: rgba(230, 148, 76, 0.2);
+      color: #f0ab6e;
+    }
     .jb-subtabs {
       display: flex;
       gap: 0.5rem;
@@ -164,6 +195,9 @@
         <h1 class="jb-section-title" style="margin: 0;">Split-Screen Recruiter &amp; Audit Console</h1>
       </div>
       <div class="jb-form-actions" style="margin: 0;">
+        <a href="../index.html" class="jb-btn jb-btn--ghost jb-btn--sm">
+          ← Back to App
+        </a>
         <button id="jb-admin-load-sample-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
           Load Sample Brief
         </button>
@@ -176,28 +210,56 @@
     <div id="jb-admin-alert" class="jb-alert jb-alert--info" role="status" aria-live="polite" hidden></div>
 
     <div class="jb-split-grid">
-      <!-- LEFT PANE: Original Résumé Reference -->
+      <!-- LEFT PANE: Original Résumé Reference (PDF, DOCX, or TXT) -->
       <section class="jb-pane" aria-labelledby="jb-left-pane-title">
         <div class="jb-pane__head">
           <div>
             <p class="jb-card-kicker" style="margin: 0;">Left Pane • Reference</p>
             <h2 id="jb-left-pane-title" class="jb-card__title" style="margin: 0;">Candidate Résumé</h2>
           </div>
-          <label class="jb-btn jb-btn--ghost jb-btn--sm" style="margin: 0;">
-            Load .TXT
-            <input id="jb-admin-txt-input" type="file" accept=".txt,text/plain" hidden />
+          <label class="jb-btn jb-btn--gold-outline jb-btn--sm" style="margin: 0;">
+            Upload PDF / DOCX / TXT
+            <input
+              id="jb-admin-file-input"
+              type="file"
+              accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+              hidden
+            />
           </label>
         </div>
 
+        <div class="jb-filter-row" style="margin-top: 0; margin-bottom: 0.75rem;">
+          <select id="jb-admin-stage-select" class="jb-filter-select" aria-label="Candidate Career Stage" style="flex: 1;">
+            <option value="experienced_professional" selected>Stage: Experienced Professional</option>
+            <option value="recent_graduate">Stage: Recent Graduate</option>
+            <option value="career_changer">Stage: Career Changer</option>
+            <option value="manager">Stage: Manager</option>
+            <option value="executive">Stage: Executive</option>
+            <option value="newcomer_canada">Stage: Newcomer to Canada</option>
+          </select>
+        </div>
+
         <p class="jb-field-hint">
-          Paste or load a candidate’s résumé text here for side-by-side reference during a discovery call, then click <strong>Generate 25-Point Brief</strong>.
+          Upload a client’s PDF/DOCX/TXT résumé or paste the text below, then click <strong>Generate 25-Point Brief</strong>.
         </p>
 
         <textarea
           id="jb-admin-resume-input"
           class="jb-resume-preview"
-          placeholder="Paste candidate résumé text here..."
+          placeholder="Upload a PDF/DOCX/TXT file above or paste candidate résumé text here..."
         ></textarea>
+
+        <details class="jb-disclosure" style="margin-top: 0.75rem;">
+          <summary class="jb-disclosure__summary">Optional: Paste Target Job Posting</summary>
+          <div class="jb-disclosure__body">
+            <textarea
+              id="jb-admin-job-input"
+              class="jb-textarea"
+              rows="4"
+              placeholder="Paste the target job posting to include Job-Posting Alignment in Category 24..."
+            ></textarea>
+          </div>
+        </details>
 
         <div class="jb-form-actions" style="margin-top: 0.85rem;">
           <button id="jb-admin-build-brief-btn" type="button" class="jb-btn jb-btn--gold">
