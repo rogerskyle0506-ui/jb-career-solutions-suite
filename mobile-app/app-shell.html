@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <!--
+    @file    mobile-app/app-shell.html
+    @purpose Standalone Native-Tab Mobile App Shell for JB Career Solutions.
+             100% in-app indexed navigation, offline-first WordPress cache,
+             built-in Résumé Scorecard tab, and self-hosted APK updater.
+    @version 1.0.0
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JB Career Solutions App</title>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <link rel="stylesheet" href="./styles/responsive.css" />
+  <style>
+    body.jb-app-body {
+      padding-bottom: 84px;
+    }
+    .jb-app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: rgba(10, 10, 12, 0.96);
+      border-bottom: 1px solid var(--jb-gold-border);
+    }
+    .jb-sync-pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--jb-surface-2);
+      border: 1px solid var(--jb-gold-border);
+      color: var(--jb-gold-bright);
+    }
+    .jb-tab-view {
+      display: none;
+      padding: 1.25rem 1rem 2rem;
+      max-width: 960px;
+      margin-inline: auto;
+    }
+    .jb-tab-view.is-active {
+      display: block;
+    }
+    .jb-index-list {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .jb-index-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      text-align: left;
+      padding: 1rem 1.15rem;
+      background: var(--jb-surface-1);
+      border: 1px solid var(--jb-border-light);
+      border-radius: var(--jb-radius-md);
+      color: var(--jb-cream);
+      cursor: pointer;
+    }
+    .jb-index-card:hover {
+      border-color: var(--jb-gold);
+      background: var(--jb-surface-2);
+    }
+    .jb-index-card__title {
+      display: block;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--jb-cream);
+    }
+    .jb-index-card__meta {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.78rem;
+      color: var(--jb-muted-cream);
+    }
+    .jb-index-card__arrow {
+      color: var(--jb-gold-bright);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .jb-reader-body {
+      margin-top: 1rem;
+      color: var(--jb-champagne);
+      line-height: 1.7;
+    }
+    .jb-reader-body h2,
+    .jb-reader-body h3 {
+      color: var(--jb-gold-bright);
+      font-family: var(--jb-font-display);
+      margin-top: 1.25rem;
+    }
+    .jb-reader-body ul {
+      padding-left: 1.25rem;
+    }
+    .jb-bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--jb-obsidian);
+      border-top: 1px solid var(--jb-gold-border);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .jb-bottom-nav__btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 62px;
+      padding: 0.4rem 0.25rem;
+      background: transparent;
+      border: 0;
+      color: var(--jb-muted-cream);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .jb-bottom-nav__btn.is-active {
+      color: var(--jb-gold-bright);
+      border-top: 2px solid var(--jb-gold-bright);
+    }
+  </style>
+</head>
+<body class="jb-scorecard-scope jb-app-body">
+  <header class="jb-app-topbar">
+    <div class="jb-brand">
+      <span class="jb-brand__mark jb-brand__mark--logo">
+        <img src="./assets/brand/logos/jb-logo.jpg" alt="JB Career Solutions" width="44" height="44" />
+      </span>
+      <span class="jb-brand__text">
+        <span class="jb-brand__name">JB Career Solutions</span>
+        <span class="jb-brand__tagline">Offline-Ready App</span>
+      </span>
+    </div>
+    <button id="jb-sync-btn" type="button" class="jb-sync-pill" title="Tap to refresh cached content">
+      Synced
+    </button>
+  </header>
+
+  <!-- Update Banner (Hidden unless a newer APK is published on Jermaine's server) -->
+  <div id="jb-update-banner" class="jb-alert jb-alert--info" style="margin: 0.75rem 1rem;" hidden></div>
+
+  <!-- TAB 1: HOME / DIRECTORY -->
+  <section id="tab-home" class="jb-tab-view is-active" aria-label="Home">
+    <div class="jb-panel">
+      <p class="jb-eyebrow">Strategy Before Documents</p>
+      <h1 class="jb-section-title">Welcome to JB Career Solutions</h1>
+      <p class="jb-section-subtitle">
+        Browse every service, FAQ, and Career Corner article directly inside the app—even offline.
+      </p>
+      <div class="jb-form-actions" style="margin-top: 1.25rem;">
+        <button type="button" class="jb-btn jb-btn--gold" data-switch-tab="tab-scorecard">
+          Open Free Résumé Scorecard
+        </button>
+        <button type="button" class="jb-btn jb-btn--gold-outline" data-switch-tab="tab-sections">
+          Browse All Site Sections
+        </button>
+      </div>
+    </div>
+    <div id="jb-home-quick-index" class="jb-index-list"></div>
+  </section>
+
+  <!-- TAB 2: BUILT-IN RÉSUMÉ SCORECARD -->
+  <section id="tab-scorecard" class="jb-tab-view" aria-label="Résumé Scorecard">
+    <iframe
+      title="JB Career Solutions Free Résumé Scorecard"
+      src="./index.html"
+      style="width: 100%; min-height: 82vh; border: 1px solid var(--jb-gold-border); border-radius: 14px; background: var(--jb-obsidian);"
+    ></iframe>
+  </section>
+
+  <!-- TAB 3: INDEXED SITE SECTIONS (Parent Folders -> Individual In-App Pages) -->
+  <section id="tab-sections" class="jb-tab-view" aria-label="Site Sections">
+    <div id="jb-sections-list-view">
+      <p class="jb-eyebrow">Indexed Site Sections</p>
+      <h2 class="jb-section-title">Pages &amp; Folders</h2>
+      <p class="jb-section-subtitle">Tap any section to view its indexed topics or full page inside the app.</p>
+      <div id="jb-sections-list" class="jb-index-list"></div>
+    </div>
+
+    <div id="jb-section-detail-view" hidden>
+      <button id="jb-detail-back-btn" type="button" class="jb-btn jb-btn--ghost jb-btn--sm">
+        ← Back
+      </button>
+      <div class="jb-panel" style="margin-top: 0.9rem;">
+        <p id="jb-detail-kicker" class="jb-eyebrow"></p>
+        <h2 id="jb-detail-title" class="jb-section-title"></h2>
+        <div id="jb-detail-children" class="jb-index-list"></div>
+        <div id="jb-detail-body" class="jb-reader-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CAREER CORNER BLOG -->
+  <section id="tab-blog" class="jb-tab-view" aria-label="Career Corner">
+    <p class="jb-eyebrow">Career Corner</p>
+    <h2 class="jb-section-title">Articles &amp; Insights</h2>
+    <p class="jb-section-subtitle">Cached locally from jbcareersolutions.com for offline reading.</p>
+    <div id="jb-blog-list" class="jb-index-list"></div>
+  </section>
+
+  <!-- TAB 5: BOOK / CONTACT -->
+  <section id="tab-contact" class="jb-tab-view" aria-label="Contact">
+    <div class="jb-panel">
+      <p class="jb-eyebrow">Virtual Career Support Across Canada</p>
+      <h2 class="jb-section-title">Connect With Jermaine</h2>
+      <p class="jb-section-subtitle">
+        No pressure. No generic advice. Just a focused conversation about your next career move.
+      </p>
+      <div class="jb-index-list" style="margin-top: 1.25rem;">
+        <a class="jb-btn jb-btn--gold" href="https://jbcareersolutions.com/contact/" target="_blank" rel="noopener noreferrer">
+          Book a Free 30-Minute Discovery Call
+        </a>
+        <a class="jb-btn jb-btn--gold-outline" href="tel:+18669448190">Call 1-866-944-8190</a>
+        <a class="jb-btn jb-btn--ghost" href="mailto:jermaine@jbcareersolutions.com">Email jermaine@jbcareersolutions.com</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Native Tab Bar -->
+  <nav class="jb-bottom-nav" aria-label="App Navigation">
+    <button type="button" class="jb-bottom-nav__btn is-active" data-switch-tab="tab-home">Home</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-scorecard">Scorecard</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-sections">Sections</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-blog">Blog</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-contact">Contact</button>
+  </nav>
+
+  <script type="module">
+    import { loadCachedContent, syncWordPressContent } from "./sync/wp-content-sync.js";
+    import { checkForAppUpdate } from "./updater/apk-updater.js";
+
+    let appData = loadCachedContent();
+    const navStack = [];
+
+    const syncBtn = document.getElementById("jb-sync-btn");
+    const sectionsList = document.getElementById("jb-sections-list");
+    const homeQuickIndex = document.getElementById("jb-home-quick-index");
+    const blogList = document.getElementById("jb-blog-list");
+    const listView = document.getElementById("jb-sections-list-view");
+    const detailView = document.getElementById("jb-section-detail-view");
+    const detailBackBtn = document.getElementById("jb-detail-back-btn");
+    const detailKicker = document.getElementById("jb-detail-kicker");
+    const detailTitle = document.getElementById("jb-detail-title");
+    const detailChildren = document.getElementById("jb-detail-children");
+    const detailBody = document.getElementById("jb-detail-body");
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".jb-tab-view").forEach((v) => v.classList.remove("is-active"));
+      document.getElementById(tabId)?.classList.add("is-active");
+      document.querySelectorAll(".jb-bottom-nav__btn").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.switchTab === tabId);
+      });
+      if (tabId === "tab-sections" && navStack.length === 0) {
+        listView.hidden = false;
+        detailView.hidden = true;
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openDetail(item, kicker = "In-App Page") {
+      navStack.push({ item, kicker });
+      switchTab("tab-sections");
+      listView.hidden = true;
+      detailView.hidden = false;
+      detailKicker.textContent = kicker;
+      detailTitle.textContent = item.title;
+
+      detailChildren.innerHTML = "";
+      if (item.children && item.children.length > 0) {
+        for (const child of item.children) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jb-index-card";
+          btn.innerHTML = `<span><span class="jb-index-card__title">${child.title}</span></span><span class="jb-index-card__arrow">→</span>`;
+          btn.addEventListener("click", () => openDetail(child, item.title));
+          detailChildren.appendChild(btn);
+        }
+      }
+      detailBody.innerHTML = item.children && item.children.length > 0 ? "" : (item.bodyHtml || "");
+    }
+
+    detailBackBtn.addEventListener("click", () => {
+      navStack.pop();
+      if (navStack.length === 0) {
+        detailView.hidden = true;
+        listView.hidden = false;
+      } else {
+        const prev = navStack.pop();
+        openDetail(prev.item, prev.kicker);
+      }
+    });
+
+    function renderAll() {
+      const renderSectionCards = (container, items) => {
+        container.innerHTML = "";
+        for (const sec of items) {
+          const countLabel =
+            sec.children && sec.children.length > 0
+              ? `${sec.children.length} indexed items`
+              : "In-app page";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jb-index-card";
+          btn.innerHTML = `
+            <span>
+              <span class="jb-index-card__title">${sec.title}</span>
+              <span class="jb-index-card__meta">${countLabel}</span>
+            </span>
+            <span class="jb-index-card__arrow">→</span>
+          `;
+          btn.addEventListener("click", () => openDetail(sec, "Site Section"));
+          container.appendChild(btn);
+        }
+      };
+
+      renderSectionCards(sectionsList, appData.sections || []);
+      renderSectionCards(homeQuickIndex, (appData.sections || []).slice(0, 5));
+
+      blogList.innerHTML = "";
+      if (!appData.posts || appData.posts.length === 0) {
+        blogList.innerHTML = `<div class="jb-card"><p class="jb-card__body">Connect to the internet once to cache Career Corner articles for offline reading.</p></div>`;
+      } else {
+        for (const post of appData.posts) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jb-index-card";
+          btn.innerHTML = `
+            <span>
+              <span class="jb-index-card__title">${post.title}</span>
+              <span class="jb-index-card__meta">${post.date || "Career Corner"}</span>
+            </span>
+            <span class="jb-index-card__arrow">→</span>
+          `;
+          btn.addEventListener("click", () => openDetail(post, "Career Corner"));
+          blogList.appendChild(btn);
+        }
+      }
+    }
+
+    async function runSync(force = false) {
+      syncBtn.textContent = navigator.onLine ? "Syncing..." : "Offline Mode";
+      const res = await syncWordPressContent({ force });
+      appData = res.data;
+      renderAll();
+      syncBtn.textContent = res.offline ? "Offline Cache" : "Synced";
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-switch-tab]");
+      if (btn) switchTab(btn.dataset.switchTab);
+    });
+
+    syncBtn.addEventListener("click", () => runSync(true));
+    window.addEventListener("online", () => runSync(false));
+    window.addEventListener("offline", () => { syncBtn.textContent = "Offline Cache"; });
+
+    renderAll();
+    runSync(false);
+
+    checkForAppUpdate().then((upd) => {
+      if (upd.status === "update_available" && upd.apkUrl) {
+        const banner = document.getElementById("jb-update-banner");
+        banner.innerHTML = `New app update <strong>v${upd.latestVersion}</strong> available. <a href="${upd.apkUrl}" style="color: var(--jb-gold-bright); text-decoration: underline;">Download APK</a>`;
+        banner.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>
