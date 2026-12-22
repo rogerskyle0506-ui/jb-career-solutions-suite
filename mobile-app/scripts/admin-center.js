@@ -13,6 +13,7 @@ import scoreResume from "../core/engine/score-resume.js";
 import assessJobAlignment from "../core/engine/alignment/job-alignment.js";
 import buildCoachIntelligenceBrief from "../core/engine/coach-brief.js";
 import { verifyAuditChainIntegrity, logSecurityEvent } from "../security/audit-logger.js";
+import { initSharpButtonEffects } from "./button-effects.js";
 
 const AUDIT_STORAGE_KEY = "jb_app_security_audit_chain_v1";
 
@@ -193,7 +194,8 @@ async function generateBriefFromParsed(parsed) {
     alignmentResult: alignment,
   });
 
-  renderBriefTable();
+  initSharpButtonEffects();
+renderBriefTable();
   showAlert(
     `Generated ${currentBrief.categoriesCount}-category Coach Intelligence Brief (${report.overallScore}/100 — ${report.careerStageLabel}).`,
     "info"
