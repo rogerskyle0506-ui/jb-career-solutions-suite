@@ -410,82 +410,145 @@
   background-color: var(--jb-gold-tint);
 }
 
-/* Buttons */
-.jb-btn {
+/* Buttons — Sleek Slate/Obsidian & Brushed Gold with Subtle Fluid Sheen */
+@keyframes jb-water-sheen {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(230%) skewX(-20deg);
+  }
+}
+
+.jb-scorecard-scope .jb-btn,
+.jb-scorecard-scope a.jb-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--jb-space-2);
   min-height: var(--jb-touch-min);
-  padding: 0.65rem 1.35rem;
+  padding: 0.65rem 1.45rem;
   border-radius: var(--jb-radius-md);
   border: 1px solid transparent;
   font-family: var(--jb-font-body);
   font-size: var(--jb-text-sm);
   font-weight: 700;
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
   transition:
     transform var(--jb-duration-fast) var(--jb-ease),
-    background-color var(--jb-duration-fast) var(--jb-ease),
-    border-color var(--jb-duration-fast) var(--jb-ease),
-    filter var(--jb-duration-fast) var(--jb-ease);
+    background-color var(--jb-duration-base) var(--jb-ease),
+    border-color var(--jb-duration-base) var(--jb-ease),
+    box-shadow var(--jb-duration-base) var(--jb-ease),
+    color var(--jb-duration-fast) var(--jb-ease);
 }
 
-.jb-btn:active {
+.jb-scorecard-scope .jb-btn::after,
+.jb-scorecard-scope a.jb-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.jb-scorecard-scope .jb-btn:hover::after,
+.jb-scorecard-scope a.jb-btn:hover::after {
+  animation: jb-water-sheen 720ms var(--jb-ease);
+}
+
+.jb-scorecard-scope .jb-btn:active,
+.jb-scorecard-scope a.jb-btn:active {
   transform: translateY(1px);
 }
 
-.jb-btn:disabled {
+.jb-scorecard-scope .jb-btn:disabled {
   opacity: 0.65;
   cursor: wait;
 }
 
-.jb-btn--sm {
+.jb-scorecard-scope .jb-btn--sm,
+.jb-scorecard-scope a.jb-btn--sm {
   min-height: 38px;
   padding: 0.45rem 1rem;
   font-size: var(--jb-text-xs);
 }
 
-.jb-btn--lg {
+.jb-scorecard-scope .jb-btn--lg,
+.jb-scorecard-scope a.jb-btn--lg {
   min-height: 52px;
   padding: 0.85rem 1.85rem;
   font-size: var(--jb-text-base);
 }
 
-.jb-btn--primary,
-.jb-btn--gold {
-  background: linear-gradient(145deg, var(--jb-gold-bright), var(--jb-gold));
-  color: var(--jb-text-on-gold);
-  box-shadow: 0 6px 20px rgba(200, 162, 74, 0.24);
-}
-
-.jb-btn--primary:hover,
-.jb-btn--gold:hover {
-  filter: brightness(1.06);
-}
-
-.jb-btn--gold-outline {
-  background: transparent;
-  color: var(--jb-gold-bright);
+/* Primary & Gold Actions: Deep Brushed Slate-Gold with Crisp Contrast */
+.jb-scorecard-scope .jb-btn--primary,
+.jb-scorecard-scope a.jb-btn--primary,
+.jb-scorecard-scope .jb-btn--gold,
+.jb-scorecard-scope a.jb-btn--gold {
+  background: linear-gradient(135deg, #2b2720 0%, #1a191c 55%, #2b2416 100%);
+  color: var(--jb-gold-bright) !important;
   border-color: var(--jb-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(227, 196, 120, 0.25),
+    0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
-.jb-btn--gold-outline:hover {
-  background-color: var(--jb-gold-tint);
+.jb-scorecard-scope .jb-btn--primary:hover,
+.jb-scorecard-scope a.jb-btn--primary:hover,
+.jb-scorecard-scope .jb-btn--gold:hover,
+.jb-scorecard-scope a.jb-btn--gold:hover {
+  background: linear-gradient(135deg, #3a3224 0%, #232126 55%, #3d321c 100%);
+  color: var(--jb-ivory) !important;
+  border-color: var(--jb-gold-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(227, 196, 120, 0.4),
+    0 10px 26px rgba(200, 162, 74, 0.22);
+  transform: translateY(-1px);
 }
 
-.jb-btn--dark-outline,
-.jb-btn--ghost {
-  background: transparent;
-  color: var(--jb-cream);
+.jb-scorecard-scope .jb-btn--gold-outline,
+.jb-scorecard-scope a.jb-btn--gold-outline {
+  background: rgba(20, 20, 24, 0.72);
+  color: var(--jb-gold-bright) !important;
+  border-color: var(--jb-gold-border);
+}
+
+.jb-scorecard-scope .jb-btn--gold-outline:hover,
+.jb-scorecard-scope a.jb-btn--gold-outline:hover {
+  background: rgba(200, 162, 74, 0.14);
+  border-color: var(--jb-gold-bright);
+  color: var(--jb-ivory) !important;
+}
+
+.jb-scorecard-scope .jb-btn--dark-outline,
+.jb-scorecard-scope a.jb-btn--dark-outline,
+.jb-scorecard-scope .jb-btn--ghost,
+.jb-scorecard-scope a.jb-btn--ghost {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--jb-cream) !important;
   border-color: var(--jb-border-strong);
 }
 
-.jb-btn--dark-outline:hover,
-.jb-btn--ghost:hover {
-  border-color: var(--jb-gold-bright);
-  color: var(--jb-gold-bright);
+.jb-scorecard-scope .jb-btn--dark-outline:hover,
+.jb-scorecard-scope a.jb-btn--dark-outline:hover,
+.jb-scorecard-scope .jb-btn--ghost:hover,
+.jb-scorecard-scope a.jb-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--jb-gold);
+  color: var(--jb-gold-bright) !important;
 }
 
 .jb-form-actions {
