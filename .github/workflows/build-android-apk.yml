@@ -1,0 +1,75 @@
+# @file    .github/workflows/build-android-apk.yml
+# @purpose Compiles the standalone JB Career Solutions Android APK
+#          (com.jbcareersolutions.app) automatically in GitHub Actions using
+#          Capacitor — zero local Android Studio or terminal required.
+# @version 1.0.0
+
+name: Build JB Career Solutions Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "mobile-app/**"
+      - "web/**"
+      - "core/**"
+      - "assets/**"
+      - ".github/workflows/build-android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Assemble Capacitor web bundle (app-shell + Scorecard + core + assets)
+        run: |
+          rm -rf build-app
+          mkdir -p build-app/www/core build-app/www/assets build-app/www/sync build-app/www/updater
+          cp -R web/. build-app/www/
+          cp -R core/. build-app/www/core/
+          if [ -d "assets" ]; then cp -R assets/. build-app/www/assets/; fi
+          cp mobile-app/app-shell.html build-app/www/app-shell.html
+          cp mobile-app/sync/wp-content-sync.js build-app/www/sync/
+          cp mobile-app/updater/apk-updater.js build-app/www/updater/
+          # Make app-shell.html the app launch entrypoint while keeping index.html for the Scorecard tab
+          mv build-app/www/index.html build-app/www/scorecard.html
+          sed -i 's|src="./index.html"|src="./scorecard.html"|g' build-app/www/app-shell.html
+          mv build-app/www/app-shell.html build-app/www/index.html
+
+      - name: Initialize Capacitor Android project & compile APK
+        working-directory: build-app
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "JB Career Solutions" "com.jbcareersolutions.app" --web-dir www
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JB-Career-Solutions-Android-APK
+          path: build-app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
