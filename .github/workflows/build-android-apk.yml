@@ -4,7 +4,7 @@
 #          Capacitor 6 — includes Python-generated sharp buttons, custom JB
 #          launcher icons & splash screens, modern targetSdk 34, legacy
 #          minSdk 22 (Android 5.1+), and verified SHA-256 checksum.
-# @version 1.6.0 (Strict Web-Bundle File Verification + Non-Blocking App Shell)
+# @version 1.7.0 (Storage & Notification Permissions + Page Polish + Bundle Verification)
 
 name: Build JB Career Solutions Android APK
 
@@ -21,6 +21,7 @@ on:
       - "scripts/build_page_polish.py"
       - "scripts/build_android_icons.py"
       - "scripts/stamp_release_manifest.py"
+      - "scripts/configure_android_permissions.py"
       - ".github/workflows/build-android-apk.yml"
   workflow_dispatch:
 
@@ -120,6 +121,10 @@ jobs:
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 22/g' android/variables.gradle
           sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 34/g' android/variables.gradle
           sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 34/g' android/variables.gradle
+
+      - name: Configure Android Storage & Notification permissions
+        if: hashFiles('scripts/configure_android_permissions.py') != ''
+        run: python3 scripts/configure_android_permissions.py
 
       - name: Apply custom JB Career Solutions launcher icons & splash screens
         if: hashFiles('scripts/build_android_icons.py') != ''
