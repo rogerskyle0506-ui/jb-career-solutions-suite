@@ -14,6 +14,7 @@ on:
       - "web/**"
       - "core/**"
       - "assets/**"
+      - "scripts/build_buttons.py"
       - "mobile-app/updater/update-manifest.json"
       - ".github/workflows/deploy-web-preview.yml"
   workflow_dispatch:
@@ -53,6 +54,10 @@ jobs:
           assert total == 100, f"Rubric total {total} != 100"
           print("Rubric JSON validated cleanly: 100/100 points across 5 categories.")
           PY
+
+      - name: Build sharp animated buttons via Python
+        if: hashFiles('scripts/build_buttons.py') != ''
+        run: python3 scripts/build_buttons.py
 
       - name: Verify web scorecard shell exists
         id: check_web
