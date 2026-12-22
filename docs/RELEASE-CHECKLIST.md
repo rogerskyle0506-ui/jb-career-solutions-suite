@@ -1,45 +1,42 @@
 # Release & Handoff Checklist — JB Career Solutions Suite
 
 > **File:** `docs/RELEASE-CHECKLIST.md`  
-> **Suite Version:** `1.4.0` (Website Scorecard + WordPress Plugin + Android App + Encrypted Backend)
-
-Use this 4-step checklist to publish everything live on **jbcareersolutions.com** and share the Android app.
+> **Suite Version:** `v1.9.0` (Website Scorecard + WordPress Plugin v1.4.0 + Offline Android App + Encrypted Backend)
 
 ---
 
-## Step 1: Verify All 4 Green Workflows in GitHub Actions
+## Step 1: Confirm All 5 Green Workflows in GitHub Actions
 
-Open the **Actions** tab in your GitHub repository and confirm all four workflows show green checkmarks:
+Open the **Actions** tab and verify all five workflows pass with green checkmarks:
 
-1. **Validate & Deploy Web Preview** — updates your live GitHub Pages preview.
-2. **Verify Scorecard Engine** — confirms the 100-point rubric, Canadian English checks, and job-posting alignment pass every test.
-3. **Build WordPress Plugin Zip** — produces `jb-resume-scorecard.zip` (v1.2.0).
-4. **Build JB Career Solutions Android APK** — produces `JB-Career-Solutions.apk` (with Jermaine's custom JB app icon & splash screen) and `JB-Career-Solutions.apk.sha256`.
+1. **Validate & Deploy Web Preview** — runs Python button & polish engines, verifies `web/index.html` is the real Scorecard, and deploys GitHub Pages.
+2. **Verify Scorecard Engine** — runs Canadian scoring & fairness unit tests (`tests/rubric/verify-engine.mjs`).
+3. **Verify Full Suite QA** — runs `python3 scripts/verify_suite.py` (100-point rubric math, all Python files, and all 93 HTML/JS DOM ID bindings).
+4. **Build WordPress Plugin Zip** — packages **`jb-resume-scorecard.zip`** (`v1.4.0`).
+5. **Build JB Career Solutions Android APK** — bundles `JBNotification.mp3` offline (`res/raw/jb_notification.mp3`), applies custom JB icons/splash, configures Storage & Notification permissions, compiles **`JB-Career-Solutions.apk`**, and auto-stamps **`update-manifest.json`**.
 
 ---
 
 ## Step 2: Update the WordPress Plugin on `jbcareersolutions.com`
 
 1. Download **`jb-resume-scorecard-wordpress-plugin`** from **Actions → Build WordPress Plugin Zip** and unzip it to get `jb-resume-scorecard.zip`.
-2. In WordPress Admin on `jbcareersolutions.com`, go to **Plugins → Add New Plugin → Upload Plugin**.
-3. Upload `jb-resume-scorecard.zip` and click **Replace current with uploaded**.
-4. Clear any WordPress page cache so visitors immediately see the sharp animated gold buttons, **Try a sample résumé**, and the opt-in **Send My Résumé & Report to Jermaine** handoff.
+2. In WordPress Admin, go to **Plugins → Add New Plugin → Upload Plugin → Replace current with uploaded**.
+3. Clear any WordPress page cache and verify `[jb_resume_scorecard]` displays the light-luxury theme, champagne-gold sidebar split, sharp gold-flash buttons, and **Try a sample résumé**.
 
 ---
 
-## Step 3: Host the Android APK & Update Manifest
+## Step 3: Host the Android APK & Auto-Stamped Manifest
 
 1. Download **`JB-Career-Solutions-Android-APK`** from **Actions → Build JB Career Solutions Android APK**.
-2. Copy the **SHA-256** line from `JB-Career-Solutions.apk.sha256` into `mobile-app/updater/update-manifest.json` (replacing `REPLACE_WITH_SHA256_AFTER_RELEASE_BUILD`).
-3. Upload both **`JB-Career-Solutions.apk`** and **`update-manifest.json`** into `https://jbcareersolutions.com/app/` via WordPress/hosting file manager.
-4. Test the live download button on the Scorecard page (**Take JB Career Solutions With You → Download the JB Career Solutions App (APK)**) on an Android phone and confirm:
-   * Home screen icon shows Jermaine’s **JB** monogram (not the default Capacitor logo).
-   * All 6 tabs (`Home`, `Score`, `Pages`, `Blog`, `Book`, `Profile`) load cleanly.
-   * Turning on Airplane Mode still lets you open cached FAQs, pages, and the Free Résumé Scorecard.
+2. Upload both **`JB-Career-Solutions.apk`** and the already-stamped **`update-manifest.json`** into `https://jbcareersolutions.com/app/`.
+3. Share [`docs/CLIENT-APK-INSTALL-GUIDE.md`](CLIENT-APK-INSTALL-GUIDE.md) with clients who download the app.
 
 ---
 
-## Step 4: Optional Next-Level Upgrades (Whenever Ready)
+## Step 4: Quick Final Verification on Android
 
-* **Encrypted Server Sync (`server/`):** Follow `server/README.md` if Jermaine chooses to host the FastAPI + PostgreSQL vault on a VPS for server-side encrypted résumés and centralized audit logs.
-* **Future App Updates:** Whenever you bump `latestVersion` inside `mobile-app/updater/update-manifest.json` and upload a new `JB-Career-Solutions.apk` to `jbcareersolutions.com/app/`, installed phones automatically display the in-app update banner on their next sync.
+* App icon on home screen shows Jermaine's **JB** logo.
+* First launch prompts for **Storage & Notification** permissions.
+* **Score** tab opens the real Free Résumé Scorecard cleanly (no nested loop) and **Try a sample résumé** animates the score ring.
+* **Airplane Mode** test: cached Services, FAQs, Blog, and **Profile → Send Test Notification** (playing bundled `JBNotification.mp3`) all work completely offline.
+* **Admin Command Center:** Unlocking with `Admin (Jermaine Preview)` opens the Split-Screen Command Center and **Test Alert Sound** plays `JBNotification.mp3`.
