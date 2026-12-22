@@ -4,10 +4,11 @@
   <!--
     @file    mobile-app/app-shell.html
     @purpose Standalone Native-Tab Mobile App Shell for JB Career Solutions.
-             Features 100% in-app indexed navigation, full Back-history across
-             tabs & pages (including Android hardware Back button), pagination,
-             offline-first WordPress cache, and modern + legacy device support.
-    @version 1.1.0
+             Includes 100% in-app indexed WordPress navigation, offline cache,
+             unified Back-history + Android hardware Back support, pagination,
+             encrypted Login/Profile vault (AES-256-GCM), and Jermaine's private
+             Admin Audit Console.
+    @version 1.2.0 (Phase 3, Drop 2)
   -->
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -134,6 +135,122 @@
       font-size: 1.1rem;
       flex-shrink: 0;
     }
+    /* Profile, Vault & Admin Console Controls */
+    .jb-vault-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .jb-vault-badge {
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--jb-gold-border);
+      background: var(--jb-surface-2);
+      color: var(--jb-gold-bright);
+    }
+    .jb-vault-badge[data-state="unlocked"] {
+      border-color: rgba(70, 196, 140, 0.55);
+      background: rgba(70, 196, 140, 0.14);
+      color: #46c48c;
+    }
+    .jb-app-input,
+    .jb-app-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--jb-border-strong);
+      background: var(--jb-charcoal);
+      color: var(--jb-cream);
+      font-family: var(--jb-font-body);
+      font-size: 0.92rem;
+    }
+    .jb-app-input::placeholder {
+      color: var(--jb-muted-cream);
+    }
+    .jb-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    .jb-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      margin: 1rem 0;
+    }
+    .jb-meta-tile {
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--jb-border-light);
+      background: var(--jb-surface-2);
+    }
+    .jb-meta-tile__label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--jb-muted-cream);
+    }
+    .jb-meta-tile__value {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--jb-cream);
+    }
+    .jb-audit-list {
+      display: grid;
+      gap: 0.55rem;
+      margin-top: 1rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .jb-audit-item {
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--jb-border-light);
+      background: var(--jb-charcoal);
+      font-size: 0.8rem;
+    }
+    .jb-audit-item__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: var(--jb-cream);
+    }
+    .jb-audit-item__sev {
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .jb-audit-item__sev--info {
+      background: rgba(200, 162, 74, 0.16);
+      color: var(--jb-gold-bright);
+    }
+    .jb-audit-item__sev--warn {
+      background: rgba(230, 148, 76, 0.2);
+      color: #f0ab6e;
+    }
+    .jb-audit-item__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.3rem;
+      font-size: 0.72rem;
+      color: var(--jb-muted-cream);
+      font-family: var(--jb-font-mono);
+    }
     /* Pagination Controls */
     .jb-pagination {
       display: flex;
@@ -176,6 +293,7 @@
       border-radius: 14px;
       background: var(--jb-obsidian);
     }
+    /* 6-Tab Bottom Nav (Compact, Clean on 320px+ Phones & Tablets) */
     .jb-bottom-nav {
       position: fixed;
       left: 0;
@@ -184,24 +302,25 @@
       z-index: 40;
       display: flex;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       background: var(--jb-obsidian);
       border-top: 1px solid var(--jb-gold-border);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .jb-bottom-nav__btn {
-      flex: 1 1 20%;
+      flex: 1 1 16.66%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 60px;
-      padding: 0.4rem 0.2rem;
+      min-height: 58px;
+      padding: 0.35rem 0.15rem;
       background: transparent;
       border: 0;
       color: var(--jb-muted-cream);
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
     }
     .jb-bottom-nav__btn.is-active {
@@ -210,11 +329,16 @@
     }
     /* Tablet, Landscape & Large Screen Scaling */
     @media (min-width: 768px) {
-      .jb-index-list--grid {
+      .jb-index-list--grid,
+      .jb-form-grid--2col,
+      .jb-meta-grid--2col {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .jb-tab-view {
         padding: 1.5rem 2rem 2.5rem;
+      }
+      .jb-bottom-nav__btn {
+        font-size: 0.78rem;
       }
     }
     @media (max-height: 520px) and (orientation: landscape) {
@@ -222,10 +346,10 @@
         padding: 0.45rem 1rem;
       }
       .jb-bottom-nav__btn {
-        min-height: 48px;
+        min-height: 46px;
       }
       body.jb-app-body {
-        padding-bottom: 64px;
+        padding-bottom: 60px;
       }
     }
   </style>
@@ -251,7 +375,7 @@
     </button>
   </header>
 
-  <!-- Update Banner (Hidden unless a newer APK is published on Jermaine's server) -->
+  <!-- Update Banner (Hidden unless a newer APK is published) -->
   <div id="jb-update-banner" class="jb-alert jb-alert--info" style="margin: 0.75rem 1rem;" hidden></div>
 
   <!-- TAB 1: HOME / DIRECTORY -->
@@ -269,6 +393,9 @@
         <button type="button" class="jb-btn jb-btn--gold-outline" data-switch-tab="tab-sections">
           Browse All Site Sections
         </button>
+        <button type="button" class="jb-btn jb-btn--ghost" data-switch-tab="tab-profile">
+          Encrypted Profile &amp; Vault
+        </button>
       </div>
     </div>
     <div id="jb-home-quick-index" class="jb-index-list jb-index-list--grid"></div>
@@ -283,7 +410,7 @@
     ></iframe>
   </section>
 
-  <!-- TAB 3: INDEXED SITE SECTIONS (Parent Folders -> Individual In-App Pages) -->
+  <!-- TAB 3: INDEXED SITE SECTIONS -->
   <section id="tab-sections" class="jb-tab-view" aria-label="Site Sections">
     <div id="jb-sections-list-view">
       <p class="jb-eyebrow">Indexed Site Sections</p>
@@ -331,21 +458,233 @@
     </div>
   </section>
 
-  <!-- Bottom Native Tab Bar -->
+  <!-- TAB 6: ENCRYPTED PROFILE, LOGIN & ADMIN AUDIT CONSOLE (PHASE 3) -->
+  <section id="tab-profile" class="jb-tab-view" aria-label="Encrypted Profile and Vault">
+    <div class="jb-vault-header">
+      <div>
+        <p class="jb-eyebrow">AES-256-GCM Vault • Hash-Chained Audit</p>
+        <h2 class="jb-section-title">Profile &amp; Security</h2>
+      </div>
+      <span id="jb-vault-status-badge" class="jb-vault-badge" data-state="locked">Not Set Up</span>
+    </div>
+
+    <div id="jb-vault-crypto-warning" class="jb-alert jb-alert--error" hidden>
+      Web Crypto API is unavailable on this browser context. Open via HTTPS or the signed Android app to enable AES-256-GCM encryption.
+    </div>
+
+    <div id="jb-vault-alert" class="jb-alert" role="status" aria-live="polite" hidden></div>
+
+    <!-- Unlock Existing Encrypted Profile -->
+    <div id="jb-vault-unlock-card" class="jb-panel" style="margin-bottom: 1rem;" hidden>
+      <p class="jb-card-kicker">Saved Vault Detected</p>
+      <h3 class="jb-card__title">Unlock Your Encrypted Profile</h3>
+      <p class="jb-card__body" style="margin-bottom: 1rem;">
+        Enter your passphrase to decrypt your profile in memory for this session.
+      </p>
+      <form id="jb-vault-unlock-form" class="jb-form-grid" novalidate>
+        <div>
+          <label class="jb-label" for="jb-unlock-passphrase">Vault Passphrase</label>
+          <input id="jb-unlock-passphrase" class="jb-app-input" type="password" autocomplete="current-password" placeholder="Enter your passphrase" />
+        </div>
+        <div class="jb-form-actions" style="margin-top: 0.25rem;">
+          <button type="submit" class="jb-btn jb-btn--gold">Unlock Vault</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Active Signed-In Session View -->
+    <div id="jb-vault-session-card" class="jb-panel" style="margin-bottom: 1rem;" hidden>
+      <p class="jb-card-kicker">Session Active (In-Memory Only)</p>
+      <h3 class="jb-card__title">Signed In</h3>
+      <div class="jb-meta-grid jb-meta-grid--2col">
+        <div class="jb-meta-tile">
+          <span class="jb-meta-tile__label">Display Name</span>
+          <span id="jb-session-name" class="jb-meta-tile__value">—</span>
+        </div>
+        <div class="jb-meta-tile">
+          <span class="jb-meta-tile__label">Role</span>
+          <span id="jb-session-role" class="jb-meta-tile__value">—</span>
+        </div>
+        <div class="jb-meta-tile">
+          <span class="jb-meta-tile__label">Hashed User ID</span>
+          <span id="jb-session-userid" class="jb-meta-tile__value" style="font-family: var(--jb-font-mono); font-size: 0.85rem;">—</span>
+        </div>
+        <div class="jb-meta-tile">
+          <span class="jb-meta-tile__label">Career Stage</span>
+          <span id="jb-session-stage" class="jb-meta-tile__value">—</span>
+        </div>
+      </div>
+      <div class="jb-form-actions" style="margin-top: 0.5rem;">
+        <button id="jb-vault-logout-btn" type="button" class="jb-btn jb-btn--gold-outline">
+          Lock &amp; Wipe Session Memory
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Security Audit & Coach Brief Console (Visible Only for Admin Role) -->
+    <div id="jb-admin-console" class="jb-panel" style="margin-bottom: 1rem;" hidden>
+      <div class="jb-vault-header">
+        <div>
+          <p class="jb-card-kicker">Admin Console • JB Career Solutions</p>
+          <h3 class="jb-card__title" style="margin-bottom: 0;">Security Audit Log &amp; Integrity</h3>
+        </div>
+        <span id="jb-audit-count" class="jb-vault-badge">0 local events</span>
+      </div>
+      <p class="jb-card__body" style="margin-bottom: 1rem;">
+        Tamper-evident SHA-256 hash chain recording logins, lockouts, tab access, and admin views—with zero passwords or raw résumé text stored.
+        <em>(Production admin access requires server-verified signed tokens.)</em>
+      </p>
+
+      <div class="jb-form-actions" style="margin-top: 0; margin-bottom: 0.85rem;">
+        <button id="jb-audit-verify-btn" type="button" class="jb-btn jb-btn--gold jb-btn--sm">
+          Verify Chain Integrity
+        </button>
+        <button id="jb-audit-refresh-btn" type="button" class="jb-btn jb-btn--ghost jb-btn--sm">
+          Refresh Log
+        </button>
+        <button id="jb-audit-export-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
+          Export Audit JSON
+        </button>
+        <button id="jb-admin-toggle-brief" type="button" class="jb-btn jb-btn--ghost jb-btn--sm">
+          25-Point Brief Notes
+        </button>
+      </div>
+
+      <div id="jb-admin-brief-info" class="jb-alert jb-alert--info" hidden>
+        Opted-in client résumés and 25-category Coach Intelligence Briefs currently deliver directly to jermaine@jbcareersolutions.com via WordPress mail with zero database storage. Connect the Phase 3 backend endpoint below when Jermaine enables server-side vault syncing.
+      </div>
+
+      <div class="jb-form-grid" style="margin-top: 0.75rem;">
+        <div>
+          <label class="jb-label" for="jb-audit-endpoint">Server Audit Ingest Endpoint (HTTPS)</label>
+          <input
+            id="jb-audit-endpoint"
+            class="jb-app-input"
+            type="url"
+            placeholder="https://api.jbcareersolutions.com/v1/audit/ingest"
+          />
+        </div>
+        <div>
+          <button id="jb-audit-flush-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
+            Sync Logs to Server
+          </button>
+        </div>
+      </div>
+
+      <div id="jb-audit-status" class="jb-alert" role="status" aria-live="polite" hidden></div>
+      <div id="jb-audit-list" class="jb-audit-list"></div>
+    </div>
+
+    <!-- Create / Update Encrypted Profile Form -->
+    <div id="jb-vault-create-card" class="jb-panel">
+      <p class="jb-card-kicker">Client-Side Encrypted Storage</p>
+      <h3 class="jb-card__title">Create or Update Encrypted Profile</h3>
+      <p class="jb-card__body" style="margin-bottom: 1rem;">
+        Your profile is encrypted locally using <strong>PBKDF2-SHA256</strong> and <strong>AES-256-GCM</strong> before anything is saved or synced.
+      </p>
+
+      <form id="jb-vault-create-form" class="jb-form-grid" novalidate>
+        <div class="jb-form-grid jb-form-grid--2col">
+          <div>
+            <label class="jb-label" for="jb-create-username">Username or Email ID</label>
+            <input id="jb-create-username" class="jb-app-input" type="text" autocomplete="username" placeholder="e.g., alex.chen" />
+          </div>
+          <div>
+            <label class="jb-label" for="jb-create-displayname">Display Name</label>
+            <input id="jb-create-displayname" class="jb-app-input" type="text" autocomplete="name" placeholder="e.g., Alex Chen" />
+          </div>
+        </div>
+
+        <div class="jb-form-grid jb-form-grid--2col">
+          <div>
+            <label class="jb-label" for="jb-create-stage">Career Stage</label>
+            <select id="jb-create-stage" class="jb-app-select">
+              <option value="recent_graduate">Recent Graduate</option>
+              <option value="experienced_professional" selected>Experienced Professional</option>
+              <option value="career_changer">Career Changer</option>
+              <option value="manager">Manager</option>
+              <option value="executive">Executive</option>
+              <option value="newcomer_canada">Newcomer to Canada</option>
+            </select>
+          </div>
+          <div>
+            <label class="jb-label" for="jb-create-role">
+              Role <span class="jb-label__optional">(Local preview only)</span>
+            </label>
+            <select id="jb-create-role" class="jb-app-select">
+              <option value="candidate" selected>Candidate</option>
+              <option value="admin">Admin (Jermaine Preview)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="jb-label" for="jb-create-sync-endpoint">
+            Optional Server Profile Sync URL <span class="jb-label__optional">(HTTPS only)</span>
+          </label>
+          <input
+            id="jb-create-sync-endpoint"
+            class="jb-app-input"
+            type="url"
+            placeholder="https://api.jbcareersolutions.com/v1/profile/vault"
+          />
+        </div>
+
+        <div class="jb-form-grid jb-form-grid--2col">
+          <div>
+            <label class="jb-label" for="jb-create-passphrase">Vault Passphrase (min. 8 chars)</label>
+            <input id="jb-create-passphrase" class="jb-app-input" type="password" autocomplete="new-password" placeholder="Create strong passphrase" />
+          </div>
+          <div>
+            <label class="jb-label" for="jb-create-passphrase-confirm">Confirm Passphrase</label>
+            <input id="jb-create-passphrase-confirm" class="jb-app-input" type="password" autocomplete="new-password" placeholder="Repeat passphrase" />
+          </div>
+        </div>
+
+        <div class="jb-form-actions" style="margin-top: 0.25rem;">
+          <button id="jb-create-submit-btn" type="submit" class="jb-btn jb-btn--gold">
+            Save Encrypted Profile
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 6-Tab Bottom Native Navigation Bar -->
   <nav class="jb-bottom-nav" aria-label="App Navigation">
     <button type="button" class="jb-bottom-nav__btn is-active" data-switch-tab="tab-home">Home</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-scorecard">Scorecard</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-sections">Sections</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-scorecard">Score</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-sections">Pages</button>
     <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-blog">Blog</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-contact">Contact</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-contact">Book</button>
+    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-profile">Profile</button>
   </nav>
 
   <script type="module">
     import { loadCachedContent, syncWordPressContent } from "./sync/wp-content-sync.js";
     import { checkForAppUpdate } from "./updater/apk-updater.js";
+    import { initAuthUi, logNavAudit } from "./scripts/auth-ui.js";
 
     const PAGE_SIZE = 8;
     let appData = loadCachedContent();
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isSafeHttpsUrl(url) {
+      try {
+        const parsed = new URL(String(url || ""));
+        return parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
 
     // Unified navigation history stack across ALL tabs and in-app detail pages
     const historyStack = [{ tabId: "tab-home", detail: null, kicker: "", page: 1 }];
@@ -414,7 +753,7 @@
         listView.hidden = true;
         detailView.hidden = false;
         detailKicker.textContent = entry.kicker || "In-App Page";
-        detailTitle.textContent = entry.detail.title;
+        detailTitle.textContent = entry.detail.title || "Untitled";
 
         const children = entry.detail.children || [];
         detailChildren.innerHTML = "";
@@ -426,7 +765,7 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "jb-index-card";
-            btn.innerHTML = `<span><span class="jb-index-card__title">${child.title}</span></span><span class="jb-index-card__arrow">→</span>`;
+            btn.innerHTML = `<span><span class="jb-index-card__title">${escapeHtml(child.title)}</span></span><span class="jb-index-card__arrow">→</span>`;
             btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: child, kicker: entry.detail.title, page: 1 }));
             detailChildren.appendChild(btn);
           }
@@ -463,6 +802,10 @@
         }
       }
       applyEntry(entry);
+      logNavAudit("nav_opened", {
+        tab: entry.tabId,
+        isDetail: Boolean(entry.detail),
+      });
     }
 
     function goBack() {
@@ -495,8 +838,8 @@
         btn.className = "jb-index-card";
         btn.innerHTML = `
           <span>
-            <span class="jb-index-card__title">${sec.title}</span>
-            <span class="jb-index-card__meta">${countLabel}</span>
+            <span class="jb-index-card__title">${escapeHtml(sec.title)}</span>
+            <span class="jb-index-card__meta">${escapeHtml(countLabel)}</span>
           </span>
           <span class="jb-index-card__arrow">→</span>
         `;
@@ -525,8 +868,8 @@
         btn.className = "jb-index-card";
         btn.innerHTML = `
           <span>
-            <span class="jb-index-card__title">${post.title}</span>
-            <span class="jb-index-card__meta">${post.date || "Career Corner"}</span>
+            <span class="jb-index-card__title">${escapeHtml(post.title)}</span>
+            <span class="jb-index-card__meta">${escapeHtml(post.date || "Career Corner")}</span>
           </span>
           <span class="jb-index-card__arrow">→</span>
         `;
@@ -542,10 +885,11 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "jb-index-card";
+        const countLabel = sec.children && sec.children.length > 0 ? `${sec.children.length} indexed items` : "In-app page";
         btn.innerHTML = `
           <span>
-            <span class="jb-index-card__title">${sec.title}</span>
-            <span class="jb-index-card__meta">${sec.children && sec.children.length > 0 ? `${sec.children.length} indexed items` : "In-app page"}</span>
+            <span class="jb-index-card__title">${escapeHtml(sec.title)}</span>
+            <span class="jb-index-card__meta">${escapeHtml(countLabel)}</span>
           </span>
           <span class="jb-index-card__arrow">→</span>
         `;
@@ -562,6 +906,7 @@
       appData = res.data;
       renderAll();
       syncBtn.textContent = res.offline ? "Offline Cache" : "Synced";
+      logNavAudit("wp_content_sync", { offline: Boolean(res.offline), ok: Boolean(res.ok), force });
     }
 
     document.addEventListener("click", (e) => {
@@ -577,13 +922,15 @@
 
     renderAll();
     updateBackButton();
+    initAuthUi();
     runSync(false);
 
     checkForAppUpdate().then((upd) => {
-      if (upd.status === "update_available" && upd.apkUrl) {
+      if (upd.status === "update_available" && isSafeHttpsUrl(upd.apkUrl)) {
         const banner = document.getElementById("jb-update-banner");
-        banner.innerHTML = `New app update <strong>v${upd.latestVersion}</strong> available. <a href="${upd.apkUrl}" style="color: var(--jb-gold-bright); text-decoration: underline;">Download APK</a>`;
+        banner.innerHTML = `New app update <strong>v${escapeHtml(upd.latestVersion)}</strong> available. <a href="${escapeHtml(upd.apkUrl)}" style="color: var(--jb-gold-bright); text-decoration: underline;">Download APK</a>`;
         banner.hidden = false;
+        logNavAudit("apk_update_available", { version: String(upd.latestVersion || ""), source: String(upd.source || "") });
       }
     });
   </script>
