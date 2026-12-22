@@ -9,7 +9,7 @@
          - Animated rubric point-weight bars in the hero sidebar
          - Subtle executive scroll reveals, tactile card lifts, dropzone pulse,
            and smooth 0 -> score count-up animation.
-@version 1.0.0
+@version 1.1.0 (RAF Leak Fix + Observer Disconnect)
 
 Runs automatically in GitHub Actions before deploying GitHub Pages, packaging
 the WordPress plugin zip, or compiling the Android APK.
@@ -399,9 +399,16 @@ const REDUCED_MOTION =
   window.matchMedia &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+let activeScoreRafId = 0;
+
 export function animateScoreCounter(valueEl, ringEl, targetScore) {
   const safeTarget = Math.max(0, Math.min(100, Math.round(Number(targetScore) || 0)));
   if (!valueEl || !ringEl) return;
+
+  if (activeScoreRafId && typeof window.cancelAnimationFrame === "function") {
+    window.cancelAnimationFrame(activeScoreRafId);
+    activeScoreRafId = 0;
+  }
 
   if (REDUCED_MOTION || typeof window.requestAnimationFrame !== "function") {
     valueEl.textContent = String(safeTarget);
@@ -419,14 +426,15 @@ export function animateScoreCounter(valueEl, ringEl, targetScore) {
     valueEl.textContent = String(current);
     ringEl.style.setProperty("--jb-score-pct", `${(safeTarget * eased).toFixed(1)}%`);
     if (progress < 1) {
-      window.requestAnimationFrame(tick);
+      activeScoreRafId = window.requestAnimationFrame(tick);
     } else {
+      activeScoreRafId = 0;
       valueEl.textContent = String(safeTarget);
       ringEl.style.setProperty("--jb-score-pct", `${safeTarget}%`);
     }
   }
 
-  window.requestAnimationFrame(tick);
+  activeScoreRafId = window.requestAnimationFrame(tick);
 }
 
 function hydrateRubricBars() {
@@ -473,12 +481,19 @@ function initScrollReveals() {
     ".jb-hero__rubric-card, .jb-panel, .jb-card, .jb-cta-panel"
   );
 
+  let remaining = targets.length;
+  if (remaining === 0) return;
+
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
+          remaining -= 1;
+          if (remaining <= 0) {
+            observer.disconnect();
+          }
         }
       });
     },
