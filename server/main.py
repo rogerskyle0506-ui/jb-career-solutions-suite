@@ -4,7 +4,7 @@
          Provides Argon2id authentication, rotating refresh tokens, strict
          server-side RBAC (candidate vs. admin), AES-256-GCM encrypted résumé
          and profile vault storage, and tamper-evident hash-chained audit logs.
-@version 1.0.0 (Phase 3, Drop 3)
+@version 1.1.0 (Audit Chain Lock & Canonical UTC Timestamp Fix)
 """
 
 from __future__ import annotations
@@ -111,8 +111,11 @@ def append_audit_event(
     meta: Optional[Dict[str, Any]] = None,
 ) -> None:
     safe_meta = sanitize_meta(meta)
-    ts_utc = datetime.now(timezone.utc).isoformat()
+    ts_dt = datetime.now(timezone.utc)
+    ts_utc = ts_dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     with conn.cursor() as cur:
+        # Serialize audit-chain appends across concurrent requests in PostgreSQL
+        cur.execute("SELECT pg_advisory_xact_lock(9448190)")
         cur.execute("SELECT entry_hash FROM security_audit_logs ORDER BY seq_id DESC LIMIT 1")
         row = cur.fetchone()
         prev_hash = row[0] if row else "GENESIS"
@@ -522,7 +525,7 @@ def admin_verify_audit_chain(
             recomputed = sha256_hex(
                 json.dumps(
                     {
-                        "ts_utc": ts_utc.isoformat(),
+                        "ts_utc": ts_utc.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
                         "action": action,
                         "severity": severity,
                         "actor_user_id": actor,
