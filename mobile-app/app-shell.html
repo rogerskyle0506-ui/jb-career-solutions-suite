@@ -8,7 +8,7 @@
              Python-generated sharp gold-flash buttons, offline cache,
              indexed WordPress navigation, Back-history, encrypted vault,
              and Jermaine's Admin Console.
-    @version 1.5.0 (Bulletproof Non-Blocking Startup & Instant Tap Navigation)
+    @version 1.7.0 (Offline Bundled JBNotification.mp3 for Users & Admin)
   -->
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -497,6 +497,34 @@
     </div>
 
     <div id="jb-vault-alert" class="jb-alert" role="status" aria-live="polite" hidden></div>
+
+    <!-- Android Storage & Notification Permissions Panel -->
+    <div id="jb-permissions-card" class="jb-panel" style="margin-bottom: 1rem;">
+      <p class="jb-card-kicker">Device Access • Uploads &amp; Alerts</p>
+      <h3 class="jb-card__title">Storage &amp; Notification Permissions</h3>
+      <p class="jb-card__body" style="margin-bottom: 1rem;">
+        Allow notifications so you get alerted when résumé scans or uploads finish, when a new app update is ready, or when Jermaine sends an update.
+      </p>
+      <div class="jb-meta-grid jb-meta-grid--2col" style="margin-top: 0;">
+        <div class="jb-meta-tile">
+          <span class="jb-meta-tile__label">Notifications</span>
+          <span id="jb-perm-notif-status" class="jb-meta-tile__value">Checking…</span>
+        </div>
+        <div class="jb-meta-tile">
+          <span class="jb-meta-tile__label">File Uploads / Storage</span>
+          <span id="jb-perm-storage-status" class="jb-meta-tile__value">Checking…</span>
+        </div>
+      </div>
+      <div id="jb-perm-alert" class="jb-alert jb-alert--info" role="status" aria-live="polite" hidden></div>
+      <div class="jb-form-actions" style="margin-top: 0.5rem;">
+        <button id="jb-perm-request-btn" type="button" class="jb-btn jb-btn--gold jb-btn--sm">
+          Allow Storage &amp; Notifications
+        </button>
+        <button id="jb-perm-test-notif-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
+          Send Test Notification
+        </button>
+      </div>
+    </div>
 
     <!-- Unlock Existing Encrypted Profile -->
     <div id="jb-vault-unlock-card" class="jb-panel" style="margin-bottom: 1rem;" hidden>
@@ -1085,6 +1113,136 @@
       renderAll();
       updateBackButton();
 
+      // Android Storage & Notification Permissions Bridge
+      var permNotifEl = document.getElementById("jb-perm-notif-status");
+      var permStorageEl = document.getElementById("jb-perm-storage-status");
+      var permAlertEl = document.getElementById("jb-perm-alert");
+      var permReqBtn = document.getElementById("jb-perm-request-btn");
+      var permTestBtn = document.getElementById("jb-perm-test-notif-btn");
+
+      function showPermMessage(msg, isError) {
+        if (!permAlertEl) return;
+        permAlertEl.textContent = msg;
+        permAlertEl.className = "jb-alert " + (isError ? "jb-alert--error" : "jb-alert--info");
+        permAlertEl.hidden = false;
+      }
+
+      var LOCAL_SOUND_PATH = "./assets/Notification%20Sound/JBNotification.mp3";
+
+      function playLocalBundledSoundFallback() {
+        try {
+          var audio = new Audio(LOCAL_SOUND_PATH);
+          audio.preload = "auto";
+          var p = audio.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } catch (e) {}
+      }
+
+      function sendAppNotification(title, body, channelType) {
+        var safeTitle = String(title || "JB Career Solutions");
+        var safeBody = String(body || "");
+        var isAdmin = channelType === "admin";
+        try {
+          if (window.JBAndroidNative) {
+            if (isAdmin && typeof window.JBAndroidNative.sendAdminNotification === "function") {
+              return Boolean(window.JBAndroidNative.sendAdminNotification(safeTitle, safeBody));
+            }
+            if (typeof window.JBAndroidNative.sendLocalNotification === "function") {
+              return Boolean(window.JBAndroidNative.sendLocalNotification(safeTitle, safeBody));
+            }
+          }
+          // Non-Android browser preview fallback: plays the locally bundled MP3 offline
+          playLocalBundledSoundFallback();
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(safeTitle, { body: safeBody });
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function refreshPermissionUi() {
+        if (!permNotifEl || !permStorageEl) return;
+        try {
+          if (window.JBAndroidNative && typeof window.JBAndroidNative.getPermissionStatus === "function") {
+            var st = JSON.parse(window.JBAndroidNative.getPermissionStatus());
+            permNotifEl.textContent = st.notifications ? (st.customSound ? "Allowed (JB Sound Bundled)" : "Allowed") : "Tap Allow Below";
+            if (st.storageMode === "system_picker") {
+              permStorageEl.textContent = "Ready (Android File Picker)";
+            } else {
+              permStorageEl.textContent = st.storage ? "Allowed" : "Tap Allow Below";
+            }
+            return;
+          }
+        } catch (e) {}
+
+        // Web browser fallback
+        if ("Notification" in window) {
+          permNotifEl.textContent =
+            Notification.permission === "granted"
+              ? "Allowed (Browser)"
+              : Notification.permission === "denied"
+                ? "Blocked in Browser"
+                : "Not Enabled Yet";
+        } else {
+          permNotifEl.textContent = "Android App Only";
+        }
+        permStorageEl.textContent = "Ready (Browser File Picker)";
+      }
+
+      if (permReqBtn) {
+        permReqBtn.addEventListener("click", function () {
+          try {
+            if (window.JBAndroidNative && typeof window.JBAndroidNative.requestAppPermissions === "function") {
+              window.JBAndroidNative.requestAppPermissions();
+              showPermMessage("Requested Android storage and notification permissions.", false);
+              window.setTimeout(refreshPermissionUi, 900);
+              return;
+            }
+            if ("Notification" in window && typeof Notification.requestPermission === "function") {
+              Notification.requestPermission().then(function (p) {
+                refreshPermissionUi();
+                showPermMessage(
+                  p === "granted"
+                    ? "Notifications enabled."
+                    : "Notifications were not granted. You can allow them anytime in device settings.",
+                  p !== "granted"
+                );
+              });
+              return;
+            }
+          } catch (e) {}
+          showPermMessage("File uploads are ready via your device picker.", false);
+        });
+      }
+
+      if (permTestBtn) {
+        permTestBtn.addEventListener("click", function () {
+          var sent = sendAppNotification(
+            "JB Career Solutions",
+            "Notifications are active! You'll be alerted when uploads finish or Jermaine sends an update."
+          );
+          if (sent) {
+            showPermMessage("Test notification sent! Check your phone's notification bar.", false);
+          } else {
+            showPermMessage("Notifications are not allowed yet—tap 'Allow Storage & Notifications' first.", true);
+          }
+        });
+      }
+
+      window.addEventListener("jbPermissionsUpdated", refreshPermissionUi);
+
+      // Receive notification triggers from the built-in Scorecard iframe
+      window.addEventListener("message", function (event) {
+        var data = event && event.data;
+        if (data && data.type === "jb_notify") {
+          sendAppNotification(data.title, data.body, data.channel || "user");
+        }
+      });
+
+      refreshPermissionUi();
+
+
       // Expose safe bridge for optional ES modules loaded asynchronously below
       window.__JB_APP_BRIDGE__ = {
         registerSyncModule: function (mod) {
@@ -1095,6 +1253,8 @@
           }
           runSync(false);
         },
+        notifyUser: function (title, body) { return sendAppNotification(title, body, "user"); },
+        notifyAdmin: function (title, body) { return sendAppNotification(title, body, "admin"); },
         registerAuditLogger: function (fn) {
           if (typeof fn === "function") logNavAuditFn = fn;
         },
@@ -1109,6 +1269,7 @@
                 escapeHtml(upd.apkUrl) +
                 '" style="color: var(--jb-gold-deep); font-weight: 700; text-decoration: underline;">Download APK</a>';
               banner.hidden = false;
+              sendAppNotification("JB Career Solutions Update", "Version v" + String(upd.latestVersion || "") + " is ready to download.");
             }
           }
         }
