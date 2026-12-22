@@ -4,7 +4,7 @@
  *          Supports PDF, DOCX, and TXT résumés, all 6 career stages, optional
  *          job-posting alignment, 25-category Coach Brief generation, and
  *          SHA-256 hash-chained audit inspection.
- * @version 1.1.0 (Phase 4, Drop 2 — Path & Verification Bug Fixes)
+ * @version 1.3.0 (Admin Offline Bundled Sound Notifications)
  */
 
 import BRAND_CONFIG from "../core/config/brand.config.js";
@@ -41,6 +41,7 @@ const el = {
   fileInput: document.getElementById("jb-admin-file-input"),
   buildBtn: document.getElementById("jb-admin-build-brief-btn"),
   clearBtn: document.getElementById("jb-admin-clear-resume-btn"),
+  testNotifBtn: document.getElementById("jb-admin-test-notif-btn"),
   loadSampleBtn: document.getElementById("jb-admin-load-sample-btn"),
   exportBriefBtn: document.getElementById("jb-admin-export-brief-btn"),
   chainBadge: document.getElementById("jb-admin-chain-badge"),
@@ -66,6 +67,33 @@ function escapeHtml(text) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+
+const LOCAL_ADMIN_SOUND = "../assets/Notification%20Sound/JBNotification.mp3";
+
+function notifyAdminDevice(title, body) {
+  const safeTitle = String(title || "JB Career Solutions Admin");
+  const safeBody = String(body || "");
+  try {
+    if (window.JBAndroidNative && typeof window.JBAndroidNative.sendAdminNotification === "function") {
+      return Boolean(window.JBAndroidNative.sendAdminNotification(safeTitle, safeBody));
+    }
+    if (window.JBAndroidNative && typeof window.JBAndroidNative.sendLocalNotification === "function") {
+      return Boolean(window.JBAndroidNative.sendLocalNotification(safeTitle, safeBody));
+    }
+    // Offline browser fallback using local bundled MP3 (no external link)
+    const audio = new Audio(LOCAL_ADMIN_SOUND);
+    audio.preload = "auto";
+    audio.play().catch(() => {});
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(safeTitle, { body: safeBody });
+      return true;
+    }
+  } catch {
+    // Non-fatal
+  }
+  return false;
 }
 
 function showAlert(msg, variant = "info") {
@@ -194,11 +222,14 @@ async function generateBriefFromParsed(parsed) {
     alignmentResult: alignment,
   });
 
-  initSharpButtonEffects();
-renderBriefTable();
+  renderBriefTable();
   showAlert(
     `Generated ${currentBrief.categoriesCount}-category Coach Intelligence Brief (${report.overallScore}/100 — ${report.careerStageLabel}).`,
     "info"
+  );
+  notifyAdminDevice(
+    "25-Point Coach Brief Ready",
+    `Score: ${report.overallScore}/100 (${report.careerStageLabel}). Ready to review.`
   );
 
   if (window.crypto && window.crypto.subtle) {
@@ -291,6 +322,7 @@ el.exportBriefBtn?.addEventListener("click", () => {
   a.remove();
   URL.revokeObjectURL(url);
   showAlert("Exported 25-category Coach Intelligence Brief as JSON.", "info");
+  notifyAdminDevice("Coach Brief Exported", "25-category Coach Intelligence Brief saved as JSON.");
 });
 
 el.verifyBtn?.addEventListener("click", async () => {
@@ -306,8 +338,26 @@ el.verifyBtn?.addEventListener("click", async () => {
       : `Audit hash chain broken at index ${res.brokenAtIndex} of ${count}.`,
     res.valid ? "info" : "error"
   );
+  notifyAdminDevice(
+    res.valid ? "Audit Chain Verified" : "Audit Chain Warning",
+    res.valid ? `All ${count} log entries are intact.` : `Tamper alert at entry #${res.brokenAtIndex}.`
+  );
   renderAuditInspector();
 });
 
+el.testNotifBtn?.addEventListener("click", () => {
+  const ok = notifyAdminDevice(
+    "JB Admin Alert",
+    "Custom offline JBNotification.mp3 sound is active for Admin alerts."
+  );
+  showAlert(
+    ok
+      ? "Admin test notification sent using bundled JBNotification.mp3."
+      : "Played local sound fallback (enable Android notifications in Profile tab for status-bar alerts).",
+    "info"
+  );
+});
+
+initSharpButtonEffects();
 renderBriefTable();
 renderAuditInspector();
