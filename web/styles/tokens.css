@@ -1,67 +1,72 @@
 /**
  * @file    web/styles/tokens.css
- * @purpose WCAG AA accessible design tokens for the JB Career Solutions
- *          Free Résumé Scorecard (Black, Gold, and Cream executive palette).
- * @version 0.2.0
+ * @purpose Seamless luxury Black, Gold & Warm Cream design tokens for the
+ *          JB Career Solutions Free Résumé Scorecard (WCAG AA contrast).
+ * @version 0.3.0
  *
  * Scoped under :root and .jb-scorecard-scope so WordPress integration stays
- * isolated from surrounding theme CSS without visual regressions.
+ * isolated from surrounding theme CSS.
  */
 
 :root,
 .jb-scorecard-scope {
   /* ------------------------------------------------------------------------
-     1. Core Brand Palette — Black, Gold & Cream
+     1. Core Brand Palette — Obsidian, Layered Charcoal, Gold & Warm Cream
      ------------------------------------------------------------------------ */
-  --jb-obsidian: #0d0d0e;
-  --jb-charcoal: #171719;
-  --jb-graphite: #26262a;
-  --jb-slate-line: #34343a;
+  --jb-obsidian: #0a0a0c;
+  --jb-charcoal: #121215;
+  --jb-surface-1: #17171b;
+  --jb-surface-2: #1e1e24;
+  --jb-surface-3: #25252d;
+  --jb-slate-line: rgba(246, 241, 231, 0.11);
 
   --jb-gold: #c8a24a;
-  --jb-gold-bright: #dfc072;
-  --jb-gold-deep: #8a6820;           /* WCAG AA compliant gold text on cream */
-  --jb-gold-tint: rgba(200, 162, 74, 0.14);
-  --jb-gold-border: rgba(200, 162, 74, 0.45);
+  --jb-gold-bright: #e3c478;
+  --jb-gold-deep: #9c792c;
+  --jb-gold-tint: rgba(200, 162, 74, 0.13);
+  --jb-gold-tint-strong: rgba(200, 162, 74, 0.22);
+  --jb-gold-border: rgba(200, 162, 74, 0.38);
+  --jb-gold-border-strong: rgba(227, 196, 120, 0.65);
 
   --jb-cream: #f6f1e7;
   --jb-ivory: #fcf9f3;
-  --jb-parchment: #ede4d3;
-  --jb-stone: #ded6c5;
+  --jb-champagne: #d8cebd;
+  --jb-muted-cream: #a89f90;
 
   /* ------------------------------------------------------------------------
-     2. Semantic Surface & Text Tokens (Contrast-Checked)
+     2. Semantic Surface & Text Tokens (Unified Dark Executive Canvas)
      ------------------------------------------------------------------------ */
-  --jb-bg-page: var(--jb-cream);
-  --jb-bg-surface: var(--jb-ivory);
-  --jb-bg-subtle: var(--jb-parchment);
+  --jb-bg-page: var(--jb-obsidian);
+  --jb-bg-surface: var(--jb-surface-1);
+  --jb-bg-subtle: var(--jb-charcoal);
+  --jb-bg-elevated: var(--jb-surface-2);
   --jb-bg-dark: var(--jb-obsidian);
-  --jb-bg-dark-card: var(--jb-charcoal);
+  --jb-bg-dark-card: var(--jb-surface-1);
 
-  --jb-text-primary: #1a1a1c;
-  --jb-text-secondary: #43403b;
-  --jb-text-muted: #5e5951;
-  --jb-text-on-dark: #f7f3ea;
-  --jb-text-on-dark-muted: #d0c7b8;
-  --jb-text-on-gold: #14120c;
+  --jb-text-primary: var(--jb-cream);
+  --jb-text-secondary: var(--jb-champagne);
+  --jb-text-muted: var(--jb-muted-cream);
+  --jb-text-on-dark: var(--jb-cream);
+  --jb-text-on-dark-muted: var(--jb-champagne);
+  --jb-text-on-gold: #11100c;
 
-  --jb-border-light: rgba(26, 26, 28, 0.12);
-  --jb-border-strong: rgba(26, 26, 28, 0.26);
+  --jb-border-light: rgba(246, 241, 231, 0.1);
+  --jb-border-strong: rgba(246, 241, 231, 0.22);
 
   /* ------------------------------------------------------------------------
-     3. Score Band Feedback Tokens (Restrained, Accessible & High-Contrast)
+     3. Score Band Feedback Tokens (High-Contrast on Dark Surfaces)
      ------------------------------------------------------------------------ */
-  --jb-tier-strong: #195d41;
-  --jb-tier-strong-bg: rgba(25, 93, 65, 0.11);
+  --jb-tier-strong: #46c48c;
+  --jb-tier-strong-bg: rgba(70, 196, 140, 0.14);
 
-  --jb-tier-solid: #7a5a14;
-  --jb-tier-solid-bg: rgba(200, 162, 74, 0.2);
+  --jb-tier-solid: #e3c478;
+  --jb-tier-solid-bg: rgba(200, 162, 74, 0.18);
 
-  --jb-tier-developing: #8e4214;
-  --jb-tier-developing-bg: rgba(142, 66, 20, 0.12);
+  --jb-tier-developing: #e6944c;
+  --jb-tier-developing-bg: rgba(230, 148, 76, 0.14);
 
-  --jb-tier-priority: #842231;
-  --jb-tier-priority-bg: rgba(132, 34, 49, 0.11);
+  --jb-tier-priority: #e36b7b;
+  --jb-tier-priority-bg: rgba(227, 107, 123, 0.15);
 
   /* ------------------------------------------------------------------------
      4. Typography Scale
@@ -70,13 +75,13 @@
   --jb-font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --jb-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 
-  --jb-text-xs: 0.75rem;             /* 12px */
-  --jb-text-sm: 0.875rem;            /* 14px */
-  --jb-text-base: 1rem;              /* 16px */
-  --jb-text-lg: 1.125rem;            /* 18px */
-  --jb-text-xl: 1.375rem;            /* 22px */
-  --jb-text-2xl: 1.75rem;            /* 28px */
-  --jb-text-3xl: clamp(1.95rem, 4vw, 2.75rem);
+  --jb-text-xs: 0.75rem;
+  --jb-text-sm: 0.875rem;
+  --jb-text-base: 1rem;
+  --jb-text-lg: 1.125rem;
+  --jb-text-xl: 1.375rem;
+  --jb-text-2xl: 1.75rem;
+  --jb-text-3xl: clamp(2rem, 4vw, 2.85rem);
   --jb-text-score: clamp(2.75rem, 6vw, 4rem);
 
   --jb-leading-tight: 1.18;
@@ -96,10 +101,10 @@
   --jb-space-10: 2.5rem;
   --jb-space-12: 3rem;
 
-  --jb-touch-min: 44px;              /* WCAG 2.5.5 minimum mobile tap target */
-  --jb-radius-sm: 6px;
-  --jb-radius-md: 10px;
-  --jb-radius-lg: 16px;
+  --jb-touch-min: 44px;
+  --jb-radius-sm: 8px;
+  --jb-radius-md: 12px;
+  --jb-radius-lg: 18px;
   --jb-radius-pill: 9999px;
 
   --jb-container-max: 1120px;
@@ -108,11 +113,11 @@
   /* ------------------------------------------------------------------------
      6. Elevation, Focus Visibility & Motion
      ------------------------------------------------------------------------ */
-  --jb-shadow-sm: 0 1px 3px rgba(13, 13, 14, 0.06);
-  --jb-shadow-md: 0 8px 24px rgba(13, 13, 14, 0.08);
-  --jb-shadow-lg: 0 18px 48px rgba(13, 13, 14, 0.14);
-  --jb-focus-ring: 0 0 0 3px rgba(200, 162, 74, 0.55);
-  --jb-focus-outline: 2px solid var(--jb-gold-deep);
+  --jb-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32);
+  --jb-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --jb-shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.6);
+  --jb-focus-ring: 0 0 0 3px rgba(227, 196, 120, 0.45);
+  --jb-focus-outline: 2px solid var(--jb-gold-bright);
 
   --jb-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --jb-duration-fast: 150ms;
@@ -138,6 +143,11 @@
   .jb-scorecard-scope {
     --jb-bg-page: #ffffff;
     --jb-bg-surface: #ffffff;
+    --jb-bg-subtle: #f6f1e7;
+    --jb-bg-elevated: #ffffff;
+    --jb-text-primary: #141416;
+    --jb-text-secondary: #33312e;
+    --jb-text-muted: #55524c;
     --jb-shadow-sm: none;
     --jb-shadow-md: none;
     --jb-shadow-lg: none;
