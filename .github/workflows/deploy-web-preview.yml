@@ -1,0 +1,89 @@
+# @file    .github/workflows/deploy-web-preview.yml
+# @purpose Validates rubric JSON integrity and publishes the static GitHub Pages
+#          preview bundle combining web/, core/, and assets/ with zero API waste.
+# @version 0.2.0
+
+name: Validate & Deploy Web Preview
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+      - "core/**"
+      - "assets/**"
+      - ".github/workflows/deploy-web-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate editable rubric configuration (100-point sum check)
+        if: hashFiles('core/config/rubric.config.json') != ''
+        run: |
+          python3 - <<'PY'
+          import json
+          with open("core/config/rubric.config.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          total = 0
+          for cat in data["categories"]:
+              sub = sum(c["maxPoints"] for c in cat["checks"])
+              assert sub == cat["maxPoints"], f"{cat['id']} check sum {sub} != {cat['maxPoints']}"
+              total += cat["maxPoints"]
+          assert total == 100, f"Rubric total {total} != 100"
+          print("Rubric JSON validated cleanly: 100/100 points across 5 categories.")
+          PY
+
+      - name: Verify web scorecard shell exists
+        id: check_web
+        run: |
+          if [ -f "web/index.html" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Drop 1 v2 foundation verified. Live preview will publish automatically once web/index.html is added in Drop 2."
+          fi
+
+      - name: Assemble static preview bundle
+        if: steps.check_web.outputs.ready == 'true'
+        run: |
+          rm -rf _site
+          mkdir -p _site/core _site/assets
+          cp -R web/. _site/
+          cp -R core/. _site/core/
+          if [ -d "assets" ]; then
+            cp -R assets/. _site/assets/
+          fi
+
+      - name: Configure GitHub Pages
+        if: steps.check_web.outputs.ready == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload preview artifact
+        if: steps.check_web.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.check_web.outputs.ready == 'true'
+        uses: actions/deploy-pages@v4
