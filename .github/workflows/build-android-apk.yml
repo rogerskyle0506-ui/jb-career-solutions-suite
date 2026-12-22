@@ -4,7 +4,7 @@
 #          Capacitor 6 — includes Python-generated sharp buttons, custom JB
 #          launcher icons & splash screens, modern targetSdk 34, legacy
 #          minSdk 22 (Android 5.1+), and verified SHA-256 checksum.
-# @version 1.5.0 (Auto-Stamped Release Manifest & Handoff Bundle)
+# @version 1.6.0 (Strict Web-Bundle File Verification + Non-Blocking App Shell)
 
 name: Build JB Career Solutions Android APK
 
@@ -18,6 +18,7 @@ on:
       - "core/**"
       - "assets/**"
       - "scripts/build_buttons.py"
+      - "scripts/build_page_polish.py"
       - "scripts/build_android_icons.py"
       - "scripts/stamp_release_manifest.py"
       - ".github/workflows/build-android-apk.yml"
@@ -47,7 +48,9 @@ jobs:
 
       - name: Build sharp animated buttons via Python
         if: hashFiles('scripts/build_buttons.py') != ''
-        run: python3 scripts/build_buttons.py
+        run: |
+          python3 scripts/build_buttons.py
+          if [ -f scripts/build_page_polish.py ]; then python3 scripts/build_page_polish.py; fi
 
       - name: Assemble Capacitor web bundle (app-shell + Scorecard + core + security + assets)
         run: |
@@ -66,6 +69,38 @@ jobs:
           mv build-app/www/index.html build-app/www/scorecard.html
           sed -i 's|src="./index.html"|src="./scorecard.html"|g' build-app/www/app-shell.html
           mv build-app/www/app-shell.html build-app/www/index.html
+
+      - name: Verify all required Android app files exist in bundle
+        run: |
+          REQUIRED_FILES=(
+            "build-app/www/index.html"
+            "build-app/www/scorecard.html"
+            "build-app/www/styles/tokens.css"
+            "build-app/www/styles/buttons.css"
+            "build-app/www/styles/theme-polish.css"
+            "build-app/www/scripts/app.js"
+            "build-app/www/scripts/button-effects.js"
+            "build-app/www/scripts/auth-ui.js"
+            "build-app/www/scripts/admin-center.js"
+            "build-app/www/sync/wp-content-sync.js"
+            "build-app/www/updater/apk-updater.js"
+            "build-app/www/security/vault-crypto.js"
+            "build-app/www/security/audit-logger.js"
+            "build-app/www/security/profile-store.js"
+            "build-app/www/admin/admin-center.html"
+          )
+          MISSING=0
+          for f in "${REQUIRED_FILES[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing required APK asset: $f"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -ne 0 ]; then
+            echo "Aborting APK build because required files are missing from the repository."
+            exit 1
+          fi
+          echo "All required Android app files verified in build-app/www/."
 
       - name: Initialize Capacitor Android project (Modern Target 34 + Legacy minSdk 22)
         working-directory: build-app
