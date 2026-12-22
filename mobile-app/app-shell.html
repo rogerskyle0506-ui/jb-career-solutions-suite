@@ -4,22 +4,34 @@
   <!--
     @file    mobile-app/app-shell.html
     @purpose Standalone Native-Tab Mobile App Shell for JB Career Solutions.
-             100% in-app indexed navigation, offline-first WordPress cache,
-             built-in Résumé Scorecard tab, and self-hosted APK updater.
-    @version 1.0.0
+             Features 100% in-app indexed navigation, full Back-history across
+             tabs & pages (including Android hardware Back button), pagination,
+             offline-first WordPress cache, and modern + legacy device support.
+    @version 1.1.0
   -->
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0c" />
   <title>JB Career Solutions App</title>
   <link rel="stylesheet" href="./styles/tokens.css" />
   <link rel="stylesheet" href="./styles/layout.css" />
   <link rel="stylesheet" href="./styles/components.css" />
   <link rel="stylesheet" href="./styles/responsive.css" />
   <style>
+    /* All-Device & All-Viewport Base (Modern + Legacy Fallbacks) */
+    html, body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
     body.jb-app-body {
       padding-bottom: 84px;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
     }
     .jb-app-topbar {
+      position: -webkit-sticky;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -27,30 +39,60 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      padding: 0.75rem 1rem;
+      padding: 0.7rem 1rem;
+      background: #0a0a0c;
       background: rgba(10, 10, 12, 0.96);
       border-bottom: 1px solid var(--jb-gold-border);
     }
+    .jb-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+    .jb-global-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--jb-gold-border);
+      background: var(--jb-surface-2);
+      color: var(--jb-gold-bright);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .jb-global-back[hidden] {
+      display: none;
+    }
     .jb-sync-pill {
-      padding: 0.25rem 0.65rem;
+      flex-shrink: 0;
+      padding: 0.3rem 0.7rem;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
       background: var(--jb-surface-2);
       border: 1px solid var(--jb-gold-border);
       color: var(--jb-gold-bright);
+      cursor: pointer;
     }
     .jb-tab-view {
       display: none;
-      padding: 1.25rem 1rem 2rem;
-      max-width: 960px;
-      margin-inline: auto;
+      padding: 1.25rem 1rem 2.25rem;
+      width: 100%;
+      max-width: 1040px;
+      margin-left: auto;
+      margin-right: auto;
     }
     .jb-tab-view.is-active {
       display: block;
     }
     .jb-index-list {
       display: grid;
+      grid-template-columns: 1fr;
       gap: 0.75rem;
       margin-top: 1rem;
     }
@@ -60,15 +102,17 @@
       align-items: center;
       gap: 1rem;
       width: 100%;
+      min-height: 54px;
       text-align: left;
-      padding: 1rem 1.15rem;
+      padding: 0.95rem 1.15rem;
       background: var(--jb-surface-1);
       border: 1px solid var(--jb-border-light);
       border-radius: var(--jb-radius-md);
       color: var(--jb-cream);
       cursor: pointer;
     }
-    .jb-index-card:hover {
+    .jb-index-card:hover,
+    .jb-index-card:focus-visible {
       border-color: var(--jb-gold);
       background: var(--jb-surface-2);
     }
@@ -88,11 +132,31 @@
       color: var(--jb-gold-bright);
       font-weight: 700;
       font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    /* Pagination Controls */
+    .jb-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.15rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--jb-border-light);
+    }
+    .jb-pagination[hidden] {
+      display: none;
+    }
+    .jb-pagination__info {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--jb-muted-cream);
     }
     .jb-reader-body {
       margin-top: 1rem;
       color: var(--jb-champagne);
       line-height: 1.7;
+      word-wrap: break-word;
     }
     .jb-reader-body h2,
     .jb-reader-body h3 {
@@ -103,29 +167,40 @@
     .jb-reader-body ul {
       padding-left: 1.25rem;
     }
+    .jb-scorecard-frame {
+      width: 100%;
+      height: 80vh;
+      height: 80dvh;
+      min-height: 540px;
+      border: 1px solid var(--jb-gold-border);
+      border-radius: 14px;
+      background: var(--jb-obsidian);
+    }
     .jb-bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 40;
+      display: flex;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       background: var(--jb-obsidian);
       border-top: 1px solid var(--jb-gold-border);
-      padding-bottom: env(safe-area-inset-bottom, 0);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .jb-bottom-nav__btn {
+      flex: 1 1 20%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 62px;
-      padding: 0.4rem 0.25rem;
+      min-height: 60px;
+      padding: 0.4rem 0.2rem;
       background: transparent;
       border: 0;
       color: var(--jb-muted-cream);
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -133,18 +208,43 @@
       color: var(--jb-gold-bright);
       border-top: 2px solid var(--jb-gold-bright);
     }
+    /* Tablet, Landscape & Large Screen Scaling */
+    @media (min-width: 768px) {
+      .jb-index-list--grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .jb-tab-view {
+        padding: 1.5rem 2rem 2.5rem;
+      }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .jb-app-topbar {
+        padding: 0.45rem 1rem;
+      }
+      .jb-bottom-nav__btn {
+        min-height: 48px;
+      }
+      body.jb-app-body {
+        padding-bottom: 64px;
+      }
+    }
   </style>
 </head>
 <body class="jb-scorecard-scope jb-app-body">
   <header class="jb-app-topbar">
-    <div class="jb-brand">
-      <span class="jb-brand__mark jb-brand__mark--logo">
-        <img src="./assets/brand/logos/jb-logo.jpg" alt="JB Career Solutions" width="44" height="44" />
-      </span>
-      <span class="jb-brand__text">
-        <span class="jb-brand__name">JB Career Solutions</span>
-        <span class="jb-brand__tagline">Offline-Ready App</span>
-      </span>
+    <div class="jb-topbar-left">
+      <button id="jb-global-back-btn" type="button" class="jb-global-back" hidden aria-label="Go back to previous tab or page">
+        ← Back
+      </button>
+      <div class="jb-brand">
+        <span class="jb-brand__mark jb-brand__mark--logo">
+          <img src="./assets/brand/logos/jb-logo.jpg" alt="JB Career Solutions" width="44" height="44" />
+        </span>
+        <span class="jb-brand__text">
+          <span class="jb-brand__name">JB Career Solutions</span>
+          <span class="jb-brand__tagline">Offline-Ready App</span>
+        </span>
+      </div>
     </div>
     <button id="jb-sync-btn" type="button" class="jb-sync-pill" title="Tap to refresh cached content">
       Synced
@@ -171,7 +271,7 @@
         </button>
       </div>
     </div>
-    <div id="jb-home-quick-index" class="jb-index-list"></div>
+    <div id="jb-home-quick-index" class="jb-index-list jb-index-list--grid"></div>
   </section>
 
   <!-- TAB 2: BUILT-IN RÉSUMÉ SCORECARD -->
@@ -179,7 +279,7 @@
     <iframe
       title="JB Career Solutions Free Résumé Scorecard"
       src="./index.html"
-      style="width: 100%; min-height: 82vh; border: 1px solid var(--jb-gold-border); border-radius: 14px; background: var(--jb-obsidian);"
+      class="jb-scorecard-frame"
     ></iframe>
   </section>
 
@@ -189,17 +289,16 @@
       <p class="jb-eyebrow">Indexed Site Sections</p>
       <h2 class="jb-section-title">Pages &amp; Folders</h2>
       <p class="jb-section-subtitle">Tap any section to view its indexed topics or full page inside the app.</p>
-      <div id="jb-sections-list" class="jb-index-list"></div>
+      <div id="jb-sections-list" class="jb-index-list jb-index-list--grid"></div>
+      <div id="jb-sections-pagination" class="jb-pagination" hidden></div>
     </div>
 
     <div id="jb-section-detail-view" hidden>
-      <button id="jb-detail-back-btn" type="button" class="jb-btn jb-btn--ghost jb-btn--sm">
-        ← Back
-      </button>
-      <div class="jb-panel" style="margin-top: 0.9rem;">
+      <div class="jb-panel">
         <p id="jb-detail-kicker" class="jb-eyebrow"></p>
         <h2 id="jb-detail-title" class="jb-section-title"></h2>
         <div id="jb-detail-children" class="jb-index-list"></div>
+        <div id="jb-detail-pagination" class="jb-pagination" hidden></div>
         <div id="jb-detail-body" class="jb-reader-body"></div>
       </div>
     </div>
@@ -210,7 +309,8 @@
     <p class="jb-eyebrow">Career Corner</p>
     <h2 class="jb-section-title">Articles &amp; Insights</h2>
     <p class="jb-section-subtitle">Cached locally from jbcareersolutions.com for offline reading.</p>
-    <div id="jb-blog-list" class="jb-index-list"></div>
+    <div id="jb-blog-list" class="jb-index-list jb-index-list--grid"></div>
+    <div id="jb-blog-pagination" class="jb-pagination" hidden></div>
   </section>
 
   <!-- TAB 5: BOOK / CONTACT -->
@@ -244,112 +344,216 @@
     import { loadCachedContent, syncWordPressContent } from "./sync/wp-content-sync.js";
     import { checkForAppUpdate } from "./updater/apk-updater.js";
 
+    const PAGE_SIZE = 8;
     let appData = loadCachedContent();
-    const navStack = [];
 
+    // Unified navigation history stack across ALL tabs and in-app detail pages
+    const historyStack = [{ tabId: "tab-home", detail: null, kicker: "", page: 1 }];
+    const listPageState = { sections: 1, blog: 1 };
+
+    const globalBackBtn = document.getElementById("jb-global-back-btn");
     const syncBtn = document.getElementById("jb-sync-btn");
     const sectionsList = document.getElementById("jb-sections-list");
+    const sectionsPagination = document.getElementById("jb-sections-pagination");
     const homeQuickIndex = document.getElementById("jb-home-quick-index");
     const blogList = document.getElementById("jb-blog-list");
+    const blogPagination = document.getElementById("jb-blog-pagination");
     const listView = document.getElementById("jb-sections-list-view");
     const detailView = document.getElementById("jb-section-detail-view");
-    const detailBackBtn = document.getElementById("jb-detail-back-btn");
     const detailKicker = document.getElementById("jb-detail-kicker");
     const detailTitle = document.getElementById("jb-detail-title");
     const detailChildren = document.getElementById("jb-detail-children");
+    const detailPagination = document.getElementById("jb-detail-pagination");
     const detailBody = document.getElementById("jb-detail-body");
 
-    function switchTab(tabId) {
+    function updateBackButton() {
+      globalBackBtn.hidden = historyStack.length <= 1;
+    }
+
+    function renderPagination(container, totalItems, currentPage, onPageChange) {
+      const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+      if (totalPages <= 1) {
+        container.hidden = true;
+        container.innerHTML = "";
+        return;
+      }
+      container.hidden = false;
+      container.innerHTML = "";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
+      prevBtn.textContent = "← Previous";
+      prevBtn.disabled = currentPage <= 1;
+      prevBtn.addEventListener("click", () => onPageChange(currentPage - 1));
+
+      const info = document.createElement("span");
+      info.className = "jb-pagination__info";
+      info.textContent = `Page ${currentPage} of ${totalPages}`;
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
+      nextBtn.textContent = "Next →";
+      nextBtn.disabled = currentPage >= totalPages;
+      nextBtn.addEventListener("click", () => onPageChange(currentPage + 1));
+
+      container.appendChild(prevBtn);
+      container.appendChild(info);
+      container.appendChild(nextBtn);
+    }
+
+    function applyEntry(entry) {
       document.querySelectorAll(".jb-tab-view").forEach((v) => v.classList.remove("is-active"));
-      document.getElementById(tabId)?.classList.add("is-active");
+      document.getElementById(entry.tabId)?.classList.add("is-active");
       document.querySelectorAll(".jb-bottom-nav__btn").forEach((b) => {
-        b.classList.toggle("is-active", b.dataset.switchTab === tabId);
+        b.classList.toggle("is-active", b.dataset.switchTab === entry.tabId);
       });
-      if (tabId === "tab-sections" && navStack.length === 0) {
+
+      if (entry.detail) {
+        listView.hidden = true;
+        detailView.hidden = false;
+        detailKicker.textContent = entry.kicker || "In-App Page";
+        detailTitle.textContent = entry.detail.title;
+
+        const children = entry.detail.children || [];
+        detailChildren.innerHTML = "";
+        if (children.length > 0) {
+          const page = entry.page || 1;
+          const start = (page - 1) * PAGE_SIZE;
+          const slice = children.slice(start, start + PAGE_SIZE);
+          for (const child of slice) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "jb-index-card";
+            btn.innerHTML = `<span><span class="jb-index-card__title">${child.title}</span></span><span class="jb-index-card__arrow">→</span>`;
+            btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: child, kicker: entry.detail.title, page: 1 }));
+            detailChildren.appendChild(btn);
+          }
+          renderPagination(detailPagination, children.length, page, (newPage) => {
+            entry.page = newPage;
+            applyEntry(entry);
+          });
+          detailBody.innerHTML = "";
+        } else {
+          detailPagination.hidden = true;
+          detailBody.innerHTML = entry.detail.bodyHtml || "";
+        }
+      } else if (entry.tabId === "tab-sections") {
         listView.hidden = false;
         detailView.hidden = true;
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      updateBackButton();
+      window.scrollTo(0, 0);
     }
 
-    function openDetail(item, kicker = "In-App Page") {
-      navStack.push({ item, kicker });
-      switchTab("tab-sections");
-      listView.hidden = true;
-      detailView.hidden = false;
-      detailKicker.textContent = kicker;
-      detailTitle.textContent = item.title;
-
-      detailChildren.innerHTML = "";
-      if (item.children && item.children.length > 0) {
-        for (const child of item.children) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "jb-index-card";
-          btn.innerHTML = `<span><span class="jb-index-card__title">${child.title}</span></span><span class="jb-index-card__arrow">→</span>`;
-          btn.addEventListener("click", () => openDetail(child, item.title));
-          detailChildren.appendChild(btn);
+    function navigateTo(entry, { pushBrowserHistory = true } = {}) {
+      const current = historyStack[historyStack.length - 1];
+      if (current && current.tabId === entry.tabId && current.detail === entry.detail) {
+        applyEntry(entry);
+        return;
+      }
+      historyStack.push(entry);
+      if (pushBrowserHistory && window.history && typeof window.history.pushState === "function") {
+        try {
+          window.history.pushState({ idx: historyStack.length - 1 }, "");
+        } catch {
+          // Safe fallback on restricted WebViews
         }
       }
-      detailBody.innerHTML = item.children && item.children.length > 0 ? "" : (item.bodyHtml || "");
+      applyEntry(entry);
     }
 
-    detailBackBtn.addEventListener("click", () => {
-      navStack.pop();
-      if (navStack.length === 0) {
-        detailView.hidden = true;
-        listView.hidden = false;
-      } else {
-        const prev = navStack.pop();
-        openDetail(prev.item, prev.kicker);
+    function goBack() {
+      if (historyStack.length <= 1) return;
+      historyStack.pop();
+      applyEntry(historyStack[historyStack.length - 1]);
+    }
+
+    globalBackBtn.addEventListener("click", goBack);
+    window.addEventListener("popstate", () => {
+      if (historyStack.length > 1) {
+        goBack();
       }
     });
 
-    function renderAll() {
-      const renderSectionCards = (container, items) => {
-        container.innerHTML = "";
-        for (const sec of items) {
-          const countLabel =
-            sec.children && sec.children.length > 0
-              ? `${sec.children.length} indexed items`
-              : "In-app page";
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "jb-index-card";
-          btn.innerHTML = `
-            <span>
-              <span class="jb-index-card__title">${sec.title}</span>
-              <span class="jb-index-card__meta">${countLabel}</span>
-            </span>
-            <span class="jb-index-card__arrow">→</span>
-          `;
-          btn.addEventListener("click", () => openDetail(sec, "Site Section"));
-          container.appendChild(btn);
-        }
-      };
+    function renderSectionsPage(page = 1) {
+      listPageState.sections = page;
+      const all = appData.sections || [];
+      const start = (page - 1) * PAGE_SIZE;
+      const slice = all.slice(start, start + PAGE_SIZE);
 
-      renderSectionCards(sectionsList, appData.sections || []);
-      renderSectionCards(homeQuickIndex, (appData.sections || []).slice(0, 5));
-
-      blogList.innerHTML = "";
-      if (!appData.posts || appData.posts.length === 0) {
-        blogList.innerHTML = `<div class="jb-card"><p class="jb-card__body">Connect to the internet once to cache Career Corner articles for offline reading.</p></div>`;
-      } else {
-        for (const post of appData.posts) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "jb-index-card";
-          btn.innerHTML = `
-            <span>
-              <span class="jb-index-card__title">${post.title}</span>
-              <span class="jb-index-card__meta">${post.date || "Career Corner"}</span>
-            </span>
-            <span class="jb-index-card__arrow">→</span>
-          `;
-          btn.addEventListener("click", () => openDetail(post, "Career Corner"));
-          blogList.appendChild(btn);
-        }
+      sectionsList.innerHTML = "";
+      for (const sec of slice) {
+        const countLabel =
+          sec.children && sec.children.length > 0
+            ? `${sec.children.length} indexed items`
+            : "In-app page";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "jb-index-card";
+        btn.innerHTML = `
+          <span>
+            <span class="jb-index-card__title">${sec.title}</span>
+            <span class="jb-index-card__meta">${countLabel}</span>
+          </span>
+          <span class="jb-index-card__arrow">→</span>
+        `;
+        btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 }));
+        sectionsList.appendChild(btn);
       }
+      renderPagination(sectionsPagination, all.length, page, renderSectionsPage);
+    }
+
+    function renderBlogPage(page = 1) {
+      listPageState.blog = page;
+      const all = appData.posts || [];
+      blogList.innerHTML = "";
+
+      if (all.length === 0) {
+        blogPagination.hidden = true;
+        blogList.innerHTML = `<div class="jb-card"><p class="jb-card__body">Connect to the internet once to cache Career Corner articles for offline reading.</p></div>`;
+        return;
+      }
+
+      const start = (page - 1) * PAGE_SIZE;
+      const slice = all.slice(start, start + PAGE_SIZE);
+      for (const post of slice) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "jb-index-card";
+        btn.innerHTML = `
+          <span>
+            <span class="jb-index-card__title">${post.title}</span>
+            <span class="jb-index-card__meta">${post.date || "Career Corner"}</span>
+          </span>
+          <span class="jb-index-card__arrow">→</span>
+        `;
+        btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: post, kicker: "Career Corner", page: 1 }));
+        blogList.appendChild(btn);
+      }
+      renderPagination(blogPagination, all.length, page, renderBlogPage);
+    }
+
+    function renderAll() {
+      homeQuickIndex.innerHTML = "";
+      for (const sec of (appData.sections || []).slice(0, 6)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "jb-index-card";
+        btn.innerHTML = `
+          <span>
+            <span class="jb-index-card__title">${sec.title}</span>
+            <span class="jb-index-card__meta">${sec.children && sec.children.length > 0 ? `${sec.children.length} indexed items` : "In-app page"}</span>
+          </span>
+          <span class="jb-index-card__arrow">→</span>
+        `;
+        btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 }));
+        homeQuickIndex.appendChild(btn);
+      }
+      renderSectionsPage(listPageState.sections);
+      renderBlogPage(listPageState.blog);
     }
 
     async function runSync(force = false) {
@@ -362,7 +566,9 @@
 
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-switch-tab]");
-      if (btn) switchTab(btn.dataset.switchTab);
+      if (btn) {
+        navigateTo({ tabId: btn.dataset.switchTab, detail: null, kicker: "", page: 1 });
+      }
     });
 
     syncBtn.addEventListener("click", () => runSync(true));
@@ -370,6 +576,7 @@
     window.addEventListener("offline", () => { syncBtn.textContent = "Offline Cache"; });
 
     renderAll();
+    updateBackButton();
     runSync(false);
 
     checkForAppUpdate().then((upd) => {
