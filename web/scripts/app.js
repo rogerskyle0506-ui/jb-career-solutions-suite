@@ -14,6 +14,7 @@ import assessJobAlignment from "../core/engine/alignment/job-alignment.js";
 import downloadBrandedPdfReport from "./pdf-report.js";
 import buildCoachIntelligenceBrief from "../core/engine/coach-brief.js";
 import { initSharpButtonEffects } from "./button-effects.js";
+import { initPageMotion, animateScoreCounter } from "./page-motion.js";
 
 
 const BUILTIN_SAMPLE_RESUME = `JORDAN TAYLOR
@@ -96,6 +97,25 @@ const el = {
  * Privacy-first anonymous GA4 / MonsterInsights event tracker.
  * Strictly strips any parameter not in BRAND_CONFIG.analytics.allowedAnonymousParams.
  */
+
+/**
+ * Notifies the host Android app shell (when running inside the APK iframe)
+ * so the user gets a native notification when uploads or reports finish.
+ */
+function notifyNativeApp(title, body) {
+  try {
+    if (window.parent && window.parent !== window) {
+      const targetOrigin =
+        window.location.origin && window.location.origin !== "null"
+          ? window.location.origin
+          : "*";
+      window.parent.postMessage({ type: "jb_notify", title, body }, targetOrigin);
+    }
+  } catch {
+    // Non-fatal in standalone browser
+  }
+}
+
 function trackAnonymousEvent(eventKey, rawParams = {}) {
   if (!BRAND_CONFIG.analytics?.enabled) return;
   const eventName = BRAND_CONFIG.analytics.events?.[eventKey];
@@ -211,8 +231,7 @@ function renderChipGroup(container, items, modifierClass = "") {
 
 function renderResults(report, alignment) {
   el.disclaimerText.textContent = report.disclaimer;
-  el.overallScore.textContent = String(report.overallScore);
-  el.scoreRing.style.setProperty("--jb-score-pct", `${report.overallScore}%`);
+  animateScoreCounter(el.overallScore, el.scoreRing, report.overallScore);
   el.stageBadge.textContent = `Career Stage Context: ${report.careerStageLabel}`;
   el.bandLabel.textContent = report.scoreBand.label;
   el.bandSummary.textContent = report.scoreBand.summary;
@@ -389,6 +408,7 @@ async function handleFormSubmit(event) {
     });
 
     renderResults(report, alignment);
+    notifyNativeApp("Résumé Scorecard Ready", `Your review finished: ${report.overallScore}/100 (${report.scoreBand.label}).`);
 
     trackAnonymousEvent("assessmentCompleted", {
       career_stage: report.careerStageId,
@@ -484,6 +504,7 @@ async function handleCoachHandoffSubmit(event) {
       "Sent! Jermaine has received your résumé and private coach brief—and no copy was stored on the website.",
       "info"
     );
+    notifyNativeApp("Sent to Jermaine", "Your résumé and scorecard brief were delivered to JB Career Solutions.");
     el.handoffForm?.reset();
   } catch (err) {
     showHandoffStatus(
@@ -559,6 +580,7 @@ function wireEvents() {
     el.downloadPdfBtn.textContent = "Preparing Branded PDF...";
     try {
       await downloadBrandedPdfReport(state.lastReport, state.lastAlignment, BRAND_CONFIG);
+      notifyNativeApp("PDF Report Ready", "Your branded JB Career Solutions scorecard PDF is ready.");
       trackAnonymousEvent("reportDownloaded", {
         career_stage: state.lastReport.careerStageId,
         score_band: state.lastReport.scoreBand.id,
@@ -593,4 +615,5 @@ function wireEvents() {
 }
 
 initSharpButtonEffects();
+initPageMotion();
 wireEvents();
