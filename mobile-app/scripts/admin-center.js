@@ -4,7 +4,7 @@
  *          Supports PDF, DOCX, and TXT résumés, all 6 career stages, optional
  *          job-posting alignment, 25-category Coach Brief generation, and
  *          SHA-256 hash-chained audit inspection.
- * @version 1.3.0 (Admin Offline Bundled Sound Notifications)
+ * @version 1.4.0 (Audio Reuse, Safe Blob Revoke & Cache Recovery)
  */
 
 import BRAND_CONFIG from "../core/config/brand.config.js";
@@ -71,6 +71,7 @@ function escapeHtml(text) {
 
 
 const LOCAL_ADMIN_SOUND = "../assets/Notification%20Sound/JBNotification.mp3";
+let sharedAdminAudio = null;
 
 function notifyAdminDevice(title, body) {
   const safeTitle = String(title || "JB Career Solutions Admin");
@@ -82,10 +83,13 @@ function notifyAdminDevice(title, body) {
     if (window.JBAndroidNative && typeof window.JBAndroidNative.sendLocalNotification === "function") {
       return Boolean(window.JBAndroidNative.sendLocalNotification(safeTitle, safeBody));
     }
-    // Offline browser fallback using local bundled MP3 (no external link)
-    const audio = new Audio(LOCAL_ADMIN_SOUND);
-    audio.preload = "auto";
-    audio.play().catch(() => {});
+    // Offline browser fallback using single reused Audio instance (no memory leak)
+    if (!sharedAdminAudio) {
+      sharedAdminAudio = new Audio(LOCAL_ADMIN_SOUND);
+      sharedAdminAudio.preload = "auto";
+    }
+    sharedAdminAudio.currentTime = 0;
+    sharedAdminAudio.play().catch(() => {});
     if ("Notification" in window && Notification.permission === "granted") {
       new Notification(safeTitle, { body: safeBody });
       return true;
@@ -320,7 +324,7 @@ el.exportBriefBtn?.addEventListener("click", () => {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   showAlert("Exported 25-category Coach Intelligence Brief as JSON.", "info");
   notifyAdminDevice("Coach Brief Exported", "25-category Coach Intelligence Brief saved as JSON.");
 });
