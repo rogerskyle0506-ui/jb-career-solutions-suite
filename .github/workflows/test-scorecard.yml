@@ -1,0 +1,35 @@
+# @file    .github/workflows/test-scorecard.yml
+# @purpose Runs automated deterministic scoring & fairness tests on every push
+#          to main so rubric or dictionary edits never break the Scorecard.
+# @version 1.0.0
+
+name: Verify Scorecard Engine
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "core/**"
+      - "tests/**"
+      - ".github/workflows/test-scorecard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run-engine-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run deterministic scoring verification suite
+        run: node tests/rubric/verify-engine.mjs
