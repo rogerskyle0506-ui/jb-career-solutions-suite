@@ -8,7 +8,7 @@
              Python-generated sharp gold-flash buttons, offline cache,
              indexed WordPress navigation, Back-history, encrypted vault,
              and Jermaine's Admin Console.
-    @version 1.4.0 (Live Theme & Python Buttons Sync)
+    @version 1.5.0 (Bulletproof Non-Blocking Startup & Instant Tap Navigation)
   -->
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./styles/layout.css" />
   <link rel="stylesheet" href="./styles/components.css" />
   <link rel="stylesheet" href="./styles/buttons.css" />
+  <link rel="stylesheet" href="./styles/theme-polish.css" />
   <link rel="stylesheet" href="./styles/responsive.css" />
   <style>
     /* All-Device & All-Viewport Base (Live Light-Luxury Theme) */
@@ -106,6 +107,7 @@
       margin-top: 1rem;
     }
     .jb-index-card {
+      touch-action: manipulation;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -327,6 +329,7 @@
       box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.16);
     }
     .jb-bottom-nav__btn {
+      touch-action: manipulation;
       flex: 1 1 16.66%;
       display: flex;
       flex-direction: column;
@@ -357,6 +360,7 @@
         padding: 1.5rem 2rem 2.5rem;
       }
       .jb-bottom-nav__btn {
+      touch-action: manipulation;
         font-size: 0.8rem;
       }
     }
@@ -365,6 +369,7 @@
         padding: 0.45rem 1rem;
       }
       .jb-bottom-nav__btn {
+      touch-action: manipulation;
         min-height: 46px;
       }
       body.jb-app-body {
@@ -682,280 +687,469 @@
     <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-profile">Profile</button>
   </nav>
 
-  <script type="module">
-    import { loadCachedContent, syncWordPressContent } from "./sync/wp-content-sync.js";
-    import { checkForAppUpdate } from "./updater/apk-updater.js";
-    import { initAuthUi, logNavAudit } from "./scripts/auth-ui.js";
-    import { initSharpButtonEffects } from "./scripts/button-effects.js";
+  <script>
+    (function () {
+      "use strict";
 
-    const PAGE_SIZE = 8;
-    let appData = loadCachedContent();
+      var PAGE_SIZE = 8;
+      var FALLBACK_CACHE_KEY = "jb_app_wp_cache_v1";
+      var FALLBACK_SEED = {
+        lastSyncedIso: null,
+        isSeedOnly: true,
+        sections: [
+          {
+            id: "services",
+            slug: "services",
+            title: "Services & Packages",
+            summary: "Strategic résumé writing, LinkedIn optimization, and 1:1 career coaching across Canada.",
+            bodyHtml:
+              "<p>JB Career Solutions offers strategy-driven résumé writing, LinkedIn optimization, interview coaching, and 1:1 career coaching virtually across Canada.</p>" +
+              "<ul><li><strong>Career Launch Kit (0–3 Years):</strong> From $99 CAD</li>" +
+              "<li><strong>Momentum Builder (3–10 Years):</strong> From $199 CAD (Most Popular)</li>" +
+              "<li><strong>Executive Ready (10+ Years):</strong> From $349 CAD</li>" +
+              "<li><strong>C-Suite Signature:</strong> From $799 CAD</li></ul>",
+            children: []
+          },
+          {
+            id: "faq",
+            slug: "faq",
+            title: "Frequently Asked Questions",
+            summary: "Answers about our process, turnaround times, Canadian coverage, and career transitions.",
+            bodyHtml: "<p>Browse our indexed FAQs below. Tap any question to read the full answer inside the app.</p>",
+            children: [
+              {
+                id: "faq-services",
+                title: "What services does JB Career Solutions offer?",
+                bodyHtml: "<p>We provide professional résumé writing, LinkedIn optimization, career coaching, interview preparation, and career strategy for professionals across Canada.</p>"
+              },
+              {
+                id: "faq-different",
+                title: "What makes JB Career Solutions different?",
+                bodyHtml: "<p>We start with strategy, not templates. Our approach is informed by real-world HR, recruitment, and hiring experience across Canada.</p>"
+              },
+              {
+                id: "faq-turnaround",
+                title: "How long does the process take?",
+                bodyHtml: "<p>Standard first drafts are delivered in 2–3 business days with unlimited revisions. 24-hour expedited service is available (+$100 CAD).</p>"
+              }
+            ]
+          }
+        ],
+        posts: []
+      };
 
-    function escapeHtml(text) {
-      return String(text || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function isSafeHttpsUrl(url) {
-      try {
-        const parsed = new URL(String(url || ""));
-        return parsed.protocol === "https:";
-      } catch {
-        return false;
+      function loadFallbackCache() {
+        try {
+          var raw = localStorage.getItem(FALLBACK_CACHE_KEY);
+          if (!raw) return FALLBACK_SEED;
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sections) && parsed.sections.length > 0) {
+            return parsed;
+          }
+        } catch (e) {}
+        return FALLBACK_SEED;
       }
-    }
 
-    const historyStack = [{ tabId: "tab-home", detail: null, kicker: "", page: 1 }];
-    const listPageState = { sections: 1, blog: 1 };
+      var appData = loadFallbackCache();
+      var syncModule = null;
+      var logNavAuditFn = function () {};
 
-    const globalBackBtn = document.getElementById("jb-global-back-btn");
-    const syncBtn = document.getElementById("jb-sync-btn");
-    const sectionsList = document.getElementById("jb-sections-list");
-    const sectionsPagination = document.getElementById("jb-sections-pagination");
-    const homeQuickIndex = document.getElementById("jb-home-quick-index");
-    const blogList = document.getElementById("jb-blog-list");
-    const blogPagination = document.getElementById("jb-blog-pagination");
-    const listView = document.getElementById("jb-sections-list-view");
-    const detailView = document.getElementById("jb-section-detail-view");
-    const detailKicker = document.getElementById("jb-detail-kicker");
-    const detailTitle = document.getElementById("jb-detail-title");
-    const detailChildren = document.getElementById("jb-detail-children");
-    const detailPagination = document.getElementById("jb-detail-pagination");
-    const detailBody = document.getElementById("jb-detail-body");
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
-    function updateBackButton() {
-      globalBackBtn.hidden = historyStack.length <= 1;
-    }
+      function isSafeHttpsUrl(url) {
+        try {
+          var parsed = new URL(String(url || ""));
+          return parsed.protocol === "https:";
+        } catch (e) {
+          return false;
+        }
+      }
 
-    function renderPagination(container, totalItems, currentPage, onPageChange) {
-      const totalPages = Math.ceil(totalItems / PAGE_SIZE);
-      if (totalPages <= 1) {
-        container.hidden = true;
+      var historyStack = [{ tabId: "tab-home", detail: null, kicker: "", page: 1 }];
+      var listPageState = { sections: 1, blog: 1 };
+
+      var globalBackBtn = document.getElementById("jb-global-back-btn");
+      var syncBtn = document.getElementById("jb-sync-btn");
+      var sectionsList = document.getElementById("jb-sections-list");
+      var sectionsPagination = document.getElementById("jb-sections-pagination");
+      var homeQuickIndex = document.getElementById("jb-home-quick-index");
+      var blogList = document.getElementById("jb-blog-list");
+      var blogPagination = document.getElementById("jb-blog-pagination");
+      var listView = document.getElementById("jb-sections-list-view");
+      var detailView = document.getElementById("jb-section-detail-view");
+      var detailKicker = document.getElementById("jb-detail-kicker");
+      var detailTitle = document.getElementById("jb-detail-title");
+      var detailChildren = document.getElementById("jb-detail-children");
+      var detailPagination = document.getElementById("jb-detail-pagination");
+      var detailBody = document.getElementById("jb-detail-body");
+
+      function updateBackButton() {
+        if (globalBackBtn) {
+          globalBackBtn.hidden = historyStack.length <= 1;
+        }
+      }
+
+      function renderPagination(container, totalItems, currentPage, onPageChange) {
+        if (!container) return;
+        var totalPages = Math.ceil(totalItems / PAGE_SIZE);
+        if (totalPages <= 1) {
+          container.hidden = true;
+          container.innerHTML = "";
+          return;
+        }
+        container.hidden = false;
         container.innerHTML = "";
-        return;
+
+        var prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
+        prevBtn.textContent = "← Previous";
+        prevBtn.disabled = currentPage <= 1;
+        prevBtn.addEventListener("click", function () { onPageChange(currentPage - 1); });
+
+        var info = document.createElement("span");
+        info.className = "jb-pagination__info";
+        info.textContent = "Page " + currentPage + " of " + totalPages;
+
+        var nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
+        nextBtn.textContent = "Next →";
+        nextBtn.disabled = currentPage >= totalPages;
+        nextBtn.addEventListener("click", function () { onPageChange(currentPage + 1); });
+
+        container.appendChild(prevBtn);
+        container.appendChild(info);
+        container.appendChild(nextBtn);
       }
-      container.hidden = false;
-      container.innerHTML = "";
 
-      const prevBtn = document.createElement("button");
-      prevBtn.type = "button";
-      prevBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
-      prevBtn.textContent = "← Previous";
-      prevBtn.disabled = currentPage <= 1;
-      prevBtn.addEventListener("click", () => onPageChange(currentPage - 1));
+      function applyEntry(entry) {
+        var views = document.querySelectorAll(".jb-tab-view");
+        for (var i = 0; i < views.length; i += 1) {
+          views[i].classList.remove("is-active");
+        }
+        var targetView = document.getElementById(entry.tabId);
+        if (targetView) targetView.classList.add("is-active");
 
-      const info = document.createElement("span");
-      info.className = "jb-pagination__info";
-      info.textContent = `Page ${currentPage} of ${totalPages}`;
+        var navBtns = document.querySelectorAll(".jb-bottom-nav__btn");
+        for (var j = 0; j < navBtns.length; j += 1) {
+          navBtns[j].classList.toggle("is-active", navBtns[j].getAttribute("data-switch-tab") === entry.tabId);
+        }
 
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
-      nextBtn.textContent = "Next →";
-      nextBtn.disabled = currentPage >= totalPages;
-      nextBtn.addEventListener("click", () => onPageChange(currentPage + 1));
+        if (entry.detail) {
+          if (listView) listView.hidden = true;
+          if (detailView) detailView.hidden = false;
+          if (detailKicker) detailKicker.textContent = entry.kicker || "In-App Page";
+          if (detailTitle) detailTitle.textContent = entry.detail.title || "Untitled";
 
-      container.appendChild(prevBtn);
-      container.appendChild(info);
-      container.appendChild(nextBtn);
-    }
+          var children = entry.detail.children || [];
+          if (detailChildren) detailChildren.innerHTML = "";
+          if (children.length > 0 && detailChildren) {
+            var page = entry.page || 1;
+            var start = (page - 1) * PAGE_SIZE;
+            var slice = children.slice(start, start + PAGE_SIZE);
+            for (var c = 0; c < slice.length; c += 1) {
+              (function (child) {
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "jb-index-card";
+                btn.innerHTML =
+                  '<span><span class="jb-index-card__title">' +
+                  escapeHtml(child.title) +
+                  '</span></span><span class="jb-index-card__arrow">→</span>';
+                btn.addEventListener("click", function () {
+                  navigateTo({ tabId: "tab-sections", detail: child, kicker: entry.detail.title, page: 1 });
+                });
+                detailChildren.appendChild(btn);
+              })(slice[c]);
+            }
+            renderPagination(detailPagination, children.length, page, function (newPage) {
+              entry.page = newPage;
+              applyEntry(entry);
+            });
+            if (detailBody) detailBody.innerHTML = "";
+          } else {
+            if (detailPagination) detailPagination.hidden = true;
+            if (detailBody) detailBody.innerHTML = entry.detail.bodyHtml || "";
+          }
+        } else if (entry.tabId === "tab-sections") {
+          if (listView) listView.hidden = false;
+          if (detailView) detailView.hidden = true;
+        }
 
-    function applyEntry(entry) {
-      document.querySelectorAll(".jb-tab-view").forEach((v) => v.classList.remove("is-active"));
-      document.getElementById(entry.tabId)?.classList.add("is-active");
-      document.querySelectorAll(".jb-bottom-nav__btn").forEach((b) => {
-        b.classList.toggle("is-active", b.dataset.switchTab === entry.tabId);
+        updateBackButton();
+        window.scrollTo(0, 0);
+      }
+
+      function navigateTo(entry, opts) {
+        var pushBrowserHistory = !opts || opts.pushBrowserHistory !== false;
+        var current = historyStack[historyStack.length - 1];
+        if (current && current.tabId === entry.tabId && current.detail === entry.detail) {
+          applyEntry(entry);
+          return;
+        }
+        historyStack.push(entry);
+        if (pushBrowserHistory && window.history && typeof window.history.pushState === "function") {
+          try {
+            window.history.pushState({ idx: historyStack.length - 1 }, "");
+          } catch (e) {}
+        }
+        applyEntry(entry);
+        try {
+          logNavAuditFn("nav_opened", { tab: entry.tabId, isDetail: Boolean(entry.detail) });
+        } catch (e) {}
+      }
+
+      function goBack() {
+        if (historyStack.length <= 1) return;
+        historyStack.pop();
+        applyEntry(historyStack[historyStack.length - 1]);
+      }
+
+      if (globalBackBtn) {
+        globalBackBtn.addEventListener("click", goBack);
+      }
+      window.addEventListener("popstate", function () {
+        if (historyStack.length > 1) {
+          goBack();
+        }
       });
 
-      if (entry.detail) {
-        listView.hidden = true;
-        detailView.hidden = false;
-        detailKicker.textContent = entry.kicker || "In-App Page";
-        detailTitle.textContent = entry.detail.title || "Untitled";
+      function renderSectionsPage(page) {
+        page = page || 1;
+        listPageState.sections = page;
+        var all = appData.sections || [];
+        var start = (page - 1) * PAGE_SIZE;
+        var slice = all.slice(start, start + PAGE_SIZE);
 
-        const children = entry.detail.children || [];
-        detailChildren.innerHTML = "";
-        if (children.length > 0) {
-          const page = entry.page || 1;
-          const start = (page - 1) * PAGE_SIZE;
-          const slice = children.slice(start, start + PAGE_SIZE);
-          for (const child of slice) {
-            const btn = document.createElement("button");
+        if (!sectionsList) return;
+        sectionsList.innerHTML = "";
+        for (var i = 0; i < slice.length; i += 1) {
+          (function (sec) {
+            var countLabel =
+              sec.children && sec.children.length > 0
+                ? sec.children.length + " indexed items"
+                : "In-app page";
+            var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "jb-index-card";
-            btn.innerHTML = `<span><span class="jb-index-card__title">${escapeHtml(child.title)}</span></span><span class="jb-index-card__arrow">→</span>`;
-            btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: child, kicker: entry.detail.title, page: 1 }));
-            detailChildren.appendChild(btn);
+            btn.innerHTML =
+              '<span>' +
+                '<span class="jb-index-card__title">' + escapeHtml(sec.title) + '</span>' +
+                '<span class="jb-index-card__meta">' + escapeHtml(countLabel) + '</span>' +
+              '</span>' +
+              '<span class="jb-index-card__arrow">→</span>';
+            btn.addEventListener("click", function () {
+              navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 });
+            });
+            sectionsList.appendChild(btn);
+          })(slice[i]);
+        }
+        renderPagination(sectionsPagination, all.length, page, renderSectionsPage);
+      }
+
+      function renderBlogPage(page) {
+        page = page || 1;
+        listPageState.blog = page;
+        var all = appData.posts || [];
+        if (!blogList) return;
+        blogList.innerHTML = "";
+
+        if (all.length === 0) {
+          if (blogPagination) blogPagination.hidden = true;
+          blogList.innerHTML =
+            '<div class="jb-card"><p class="jb-card__body">Connect to the internet once to cache Career Corner articles for offline reading.</p></div>';
+          return;
+        }
+
+        var start = (page - 1) * PAGE_SIZE;
+        var slice = all.slice(start, start + PAGE_SIZE);
+        for (var i = 0; i < slice.length; i += 1) {
+          (function (post) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "jb-index-card";
+            btn.innerHTML =
+              '<span>' +
+                '<span class="jb-index-card__title">' + escapeHtml(post.title) + '</span>' +
+                '<span class="jb-index-card__meta">' + escapeHtml(post.date || "Career Corner") + '</span>' +
+              '</span>' +
+              '<span class="jb-index-card__arrow">→</span>';
+            btn.addEventListener("click", function () {
+              navigateTo({ tabId: "tab-sections", detail: post, kicker: "Career Corner", page: 1 });
+            });
+            blogList.appendChild(btn);
+          })(slice[i]);
+        }
+        renderPagination(blogPagination, all.length, page, renderBlogPage);
+      }
+
+      function renderAll() {
+        if (homeQuickIndex) {
+          homeQuickIndex.innerHTML = "";
+          var top = (appData.sections || []).slice(0, 6);
+          for (var i = 0; i < top.length; i += 1) {
+            (function (sec) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "jb-index-card";
+              var countLabel =
+                sec.children && sec.children.length > 0
+                  ? sec.children.length + " indexed items"
+                  : "In-app page";
+              btn.innerHTML =
+                '<span>' +
+                  '<span class="jb-index-card__title">' + escapeHtml(sec.title) + '</span>' +
+                  '<span class="jb-index-card__meta">' + escapeHtml(countLabel) + '</span>' +
+                '</span>' +
+                '<span class="jb-index-card__arrow">→</span>';
+              btn.addEventListener("click", function () {
+                navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 });
+              });
+              homeQuickIndex.appendChild(btn);
+            })(top[i]);
           }
-          renderPagination(detailPagination, children.length, page, (newPage) => {
-            entry.page = newPage;
-            applyEntry(entry);
+        }
+        renderSectionsPage(listPageState.sections);
+        renderBlogPage(listPageState.blog);
+      }
+
+      function runSync(force) {
+        if (!syncBtn) return;
+        syncBtn.textContent = navigator.onLine ? "Syncing..." : "Offline Cache";
+        if (!syncModule || typeof syncModule.syncWordPressContent !== "function") {
+          syncBtn.textContent = navigator.onLine ? "Synced" : "Offline Cache";
+          return;
+        }
+        syncModule
+          .syncWordPressContent({ force: Boolean(force) })
+          .then(function (res) {
+            if (res && res.data) {
+              appData = res.data;
+              renderAll();
+            }
+            syncBtn.textContent = res && res.offline ? "Offline Cache" : "Synced";
+            try {
+              logNavAuditFn("wp_content_sync", {
+                offline: Boolean(res && res.offline),
+                ok: Boolean(res && res.ok),
+                force: Boolean(force)
+              });
+            } catch (e) {}
+          })
+          .catch(function () {
+            syncBtn.textContent = navigator.onLine ? "Cached" : "Offline Cache";
           });
-          detailBody.innerHTML = "";
-        } else {
-          detailPagination.hidden = true;
-          detailBody.innerHTML = entry.detail.bodyHtml || "";
-        }
-      } else if (entry.tabId === "tab-sections") {
-        listView.hidden = false;
-        detailView.hidden = true;
       }
 
-      updateBackButton();
-      window.scrollTo(0, 0);
-    }
-
-    function navigateTo(entry, { pushBrowserHistory = true } = {}) {
-      const current = historyStack[historyStack.length - 1];
-      if (current && current.tabId === entry.tabId && current.detail === entry.detail) {
-        applyEntry(entry);
-        return;
-      }
-      historyStack.push(entry);
-      if (pushBrowserHistory && window.history && typeof window.history.pushState === "function") {
-        try {
-          window.history.pushState({ idx: historyStack.length - 1 }, "");
-        } catch {
-          // Safe fallback on restricted WebViews
+      // Wire tab buttons & in-page CTA buttons immediately (zero external dependencies)
+      document.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-switch-tab]") : null;
+        if (btn) {
+          var tabId = btn.getAttribute("data-switch-tab");
+          if (tabId) {
+            navigateTo({ tabId: tabId, detail: null, kicker: "", page: 1 });
+          }
         }
-      }
-      applyEntry(entry);
-      logNavAudit("nav_opened", {
-        tab: entry.tabId,
-        isDetail: Boolean(entry.detail),
       });
-    }
 
-    function goBack() {
-      if (historyStack.length <= 1) return;
-      historyStack.pop();
-      applyEntry(historyStack[historyStack.length - 1]);
-    }
+      // Built-in gold-flash tap feedback (works even if button-effects.js isn't loaded)
+      document.addEventListener("pointerdown", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest(".jb-btn") : null;
+        if (btn && !btn.disabled) {
+          btn.classList.remove("is-flashing");
+          void btn.offsetWidth;
+          btn.classList.add("is-flashing");
+          window.setTimeout(function () {
+            btn.classList.remove("is-flashing");
+          }, 720);
+        }
+      });
 
-    globalBackBtn.addEventListener("click", goBack);
-    window.addEventListener("popstate", () => {
-      if (historyStack.length > 1) {
-        goBack();
+      if (syncBtn) {
+        syncBtn.addEventListener("click", function () { runSync(true); });
       }
-    });
+      window.addEventListener("online", function () { runSync(false); });
+      window.addEventListener("offline", function () {
+        if (syncBtn) syncBtn.textContent = "Offline Cache";
+      });
 
-    function renderSectionsPage(page = 1) {
-      listPageState.sections = page;
-      const all = appData.sections || [];
-      const start = (page - 1) * PAGE_SIZE;
-      const slice = all.slice(start, start + PAGE_SIZE);
-
-      sectionsList.innerHTML = "";
-      for (const sec of slice) {
-        const countLabel =
-          sec.children && sec.children.length > 0
-            ? `${sec.children.length} indexed items`
-            : "In-app page";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "jb-index-card";
-        btn.innerHTML = `
-          <span>
-            <span class="jb-index-card__title">${escapeHtml(sec.title)}</span>
-            <span class="jb-index-card__meta">${escapeHtml(countLabel)}</span>
-          </span>
-          <span class="jb-index-card__arrow">→</span>
-        `;
-        btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 }));
-        sectionsList.appendChild(btn);
-      }
-      renderPagination(sectionsPagination, all.length, page, renderSectionsPage);
-    }
-
-    function renderBlogPage(page = 1) {
-      listPageState.blog = page;
-      const all = appData.posts || [];
-      blogList.innerHTML = "";
-
-      if (all.length === 0) {
-        blogPagination.hidden = true;
-        blogList.innerHTML = `<div class="jb-card"><p class="jb-card__body">Connect to the internet once to cache Career Corner articles for offline reading.</p></div>`;
-        return;
-      }
-
-      const start = (page - 1) * PAGE_SIZE;
-      const slice = all.slice(start, start + PAGE_SIZE);
-      for (const post of slice) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "jb-index-card";
-        btn.innerHTML = `
-          <span>
-            <span class="jb-index-card__title">${escapeHtml(post.title)}</span>
-            <span class="jb-index-card__meta">${escapeHtml(post.date || "Career Corner")}</span>
-          </span>
-          <span class="jb-index-card__arrow">→</span>
-        `;
-        btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: post, kicker: "Career Corner", page: 1 }));
-        blogList.appendChild(btn);
-      }
-      renderPagination(blogPagination, all.length, page, renderBlogPage);
-    }
-
-    function renderAll() {
-      homeQuickIndex.innerHTML = "";
-      for (const sec of (appData.sections || []).slice(0, 6)) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "jb-index-card";
-        const countLabel = sec.children && sec.children.length > 0 ? `${sec.children.length} indexed items` : "In-app page";
-        btn.innerHTML = `
-          <span>
-            <span class="jb-index-card__title">${escapeHtml(sec.title)}</span>
-            <span class="jb-index-card__meta">${escapeHtml(countLabel)}</span>
-          </span>
-          <span class="jb-index-card__arrow">→</span>
-        `;
-        btn.addEventListener("click", () => navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 }));
-        homeQuickIndex.appendChild(btn);
-      }
-      renderSectionsPage(listPageState.sections);
-      renderBlogPage(listPageState.blog);
-    }
-
-    async function runSync(force = false) {
-      syncBtn.textContent = navigator.onLine ? "Syncing..." : "Offline Mode";
-      const res = await syncWordPressContent({ force });
-      appData = res.data;
+      // Render immediately so Home Quick Index, Sections, and all 6 tabs work on frame 1!
       renderAll();
-      syncBtn.textContent = res.offline ? "Offline Cache" : "Synced";
-      logNavAudit("wp_content_sync", { offline: Boolean(res.offline), ok: Boolean(res.ok), force });
-    }
+      updateBackButton();
 
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-switch-tab]");
-      if (btn) {
-        navigateTo({ tabId: btn.dataset.switchTab, detail: null, kicker: "", page: 1 });
+      // Expose safe bridge for optional ES modules loaded asynchronously below
+      window.__JB_APP_BRIDGE__ = {
+        registerSyncModule: function (mod) {
+          syncModule = mod;
+          if (mod && typeof mod.loadCachedContent === "function") {
+            appData = mod.loadCachedContent();
+            renderAll();
+          }
+          runSync(false);
+        },
+        registerAuditLogger: function (fn) {
+          if (typeof fn === "function") logNavAuditFn = fn;
+        },
+        showUpdateBanner: function (upd) {
+          if (upd && upd.status === "update_available" && isSafeHttpsUrl(upd.apkUrl)) {
+            var banner = document.getElementById("jb-update-banner");
+            if (banner) {
+              banner.innerHTML =
+                "New app update <strong>v" +
+                escapeHtml(upd.latestVersion) +
+                '</strong> available. <a href="' +
+                escapeHtml(upd.apkUrl) +
+                '" style="color: var(--jb-gold-deep); font-weight: 700; text-decoration: underline;">Download APK</a>';
+              banner.hidden = false;
+            }
+          }
+        }
+      };
+    })();
+  </script>
+
+  <!-- Optional ES Modules loaded in isolated try/catch blocks (never block core UI) -->
+  <script type="module">
+    const bridge = window.__JB_APP_BRIDGE__;
+
+    (async () => {
+      try {
+        const syncMod = await import("./sync/wp-content-sync.js");
+        bridge?.registerSyncModule(syncMod);
+      } catch (err) {
+        console.warn("[JB App] Sync module fallback active:", err);
       }
-    });
 
-    syncBtn.addEventListener("click", () => runSync(true));
-    window.addEventListener("online", () => runSync(false));
-    window.addEventListener("offline", () => { syncBtn.textContent = "Offline Cache"; });
-
-    renderAll();
-    updateBackButton();
-    initSharpButtonEffects();
-    initAuthUi();
-    runSync(false);
-
-    checkForAppUpdate().then((upd) => {
-      if (upd.status === "update_available" && isSafeHttpsUrl(upd.apkUrl)) {
-        const banner = document.getElementById("jb-update-banner");
-        banner.innerHTML = `New app update <strong>v${escapeHtml(upd.latestVersion)}</strong> available. <a href="${escapeHtml(upd.apkUrl)}" style="color: var(--jb-gold-deep); font-weight: 700; text-decoration: underline;">Download APK</a>`;
-        banner.hidden = false;
-        logNavAudit("apk_update_available", { version: String(upd.latestVersion || ""), source: String(upd.source || "") });
+      try {
+        const authMod = await import("./scripts/auth-ui.js");
+        if (typeof authMod.logNavAudit === "function") {
+          bridge?.registerAuditLogger(authMod.logNavAudit);
+        }
+        if (typeof authMod.initAuthUi === "function") {
+          authMod.initAuthUi();
+        }
+      } catch (err) {
+        console.warn("[JB App] Auth UI module skipped:", err);
       }
-    });
+
+      try {
+        const updMod = await import("./updater/apk-updater.js");
+        if (typeof updMod.checkForAppUpdate === "function") {
+          const upd = await updMod.checkForAppUpdate();
+          bridge?.showUpdateBanner(upd);
+        }
+      } catch (err) {
+        console.warn("[JB App] Updater module skipped:", err);
+      }
+    })();
   </script>
 </body>
 </html>
