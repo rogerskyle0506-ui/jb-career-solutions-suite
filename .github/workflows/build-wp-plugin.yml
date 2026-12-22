@@ -15,6 +15,7 @@ on:
       - "web/**"
       - "core/**"
       - "assets/**"
+      - "scripts/build_buttons.py"
       - ".github/workflows/build-wp-plugin.yml"
   workflow_dispatch:
 
@@ -28,6 +29,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Build sharp animated buttons via Python
+        if: hashFiles('scripts/build_buttons.py') != ''
+        run: python3 scripts/build_buttons.py
 
       - name: Assemble jb-resume-scorecard plugin bundle
         run: |
