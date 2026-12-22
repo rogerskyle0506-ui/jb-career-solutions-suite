@@ -4,7 +4,7 @@
 #          Capacitor 6 — includes Python-generated sharp buttons, custom JB
 #          launcher icons & splash screens, modern targetSdk 34, legacy
 #          minSdk 22 (Android 5.1+), and verified SHA-256 checksum.
-# @version 1.8.0 (Offline Bundled User & Admin Notification Sound Verified)
+# @version 1.9.0 (Direct scorecard.html Mapping + Anti-Recursion Build Guard)
 
 name: Build JB Career Solutions Android APK
 
@@ -66,10 +66,14 @@ jobs:
           if [ -d "mobile-app/security" ]; then cp -R mobile-app/security/. build-app/www/security/; fi
           if [ -d "mobile-app/scripts" ]; then cp -R mobile-app/scripts/. build-app/www/scripts/; fi
           if [ -d "mobile-app/admin" ]; then cp -R mobile-app/admin/. build-app/www/admin/; fi
-          # Keep Scorecard accessible inside the Scorecard tab while launching app-shell.html
+          # Put the real Scorecard at scorecard.html and app-shell.html at index.html
           mv build-app/www/index.html build-app/www/scorecard.html
-          sed -i 's|src="./index.html"|src="./scorecard.html"|g' build-app/www/app-shell.html
           mv build-app/www/app-shell.html build-app/www/index.html
+          # Anti-recursion guard: fail loudly if web/index.html was accidentally overwritten with app-shell.html
+          if grep -q 'id="tab-scorecard"' build-app/www/scorecard.html || ! grep -q 'id="jb-scorecard-form"' build-app/www/scorecard.html; then
+            echo "::error::web/index.html is not the Free Résumé Scorecard! Restore web/index.html so the app cannot nest inside itself."
+            exit 1
+          fi
 
       - name: Verify all required Android app files exist in bundle
         run: |
