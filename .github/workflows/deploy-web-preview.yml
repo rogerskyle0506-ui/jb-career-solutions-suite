@@ -2,7 +2,7 @@
 # @purpose Validates rubric JSON integrity and publishes the static GitHub Pages
 #          preview bundle combining web/, core/, assets/, and the static
 #          app/update-manifest.json dev fallback with zero API waste.
-# @version 0.3.0
+# @version 0.4.0 (Anti-Recursion Scorecard Verification)
 
 name: Validate & Deploy Web Preview
 
@@ -15,6 +15,7 @@ on:
       - "core/**"
       - "assets/**"
       - "scripts/build_buttons.py"
+      - "scripts/build_page_polish.py"
       - "mobile-app/updater/update-manifest.json"
       - ".github/workflows/deploy-web-preview.yml"
   workflow_dispatch:
@@ -57,12 +58,18 @@ jobs:
 
       - name: Build sharp animated buttons via Python
         if: hashFiles('scripts/build_buttons.py') != ''
-        run: python3 scripts/build_buttons.py
+        run: |
+          python3 scripts/build_buttons.py
+          if [ -f scripts/build_page_polish.py ]; then python3 scripts/build_page_polish.py; fi
 
-      - name: Verify web scorecard shell exists
+      - name: Verify web scorecard shell exists & is not app-shell.html
         id: check_web
         run: |
           if [ -f "web/index.html" ]; then
+            if grep -q 'id="tab-scorecard"' web/index.html || ! grep -q 'id="jb-scorecard-form"' web/index.html; then
+              echo "::error::web/index.html appears to be mobile-app/app-shell.html instead of the Résumé Scorecard!"
+              exit 1
+            fi
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
