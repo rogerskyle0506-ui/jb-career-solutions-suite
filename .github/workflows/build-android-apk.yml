@@ -1,8 +1,9 @@
 # @file    .github/workflows/build-android-apk.yml
 # @purpose Compiles the standalone JB Career Solutions Android APK
 #          (com.jbcareersolutions.app) automatically in GitHub Actions using
-#          Capacitor — zero local Android Studio or terminal required.
-# @version 1.0.0
+#          Capacitor 6 — modern Android targetSdk 34 (avoids OS/Play flags)
+#          with legacy minSdk 22 support (Android 5.1+).
+# @version 1.1.0
 
 name: Build JB Career Solutions Android APK
 
@@ -50,18 +51,22 @@ jobs:
           cp mobile-app/app-shell.html build-app/www/app-shell.html
           cp mobile-app/sync/wp-content-sync.js build-app/www/sync/
           cp mobile-app/updater/apk-updater.js build-app/www/updater/
-          # Make app-shell.html the app launch entrypoint while keeping index.html for the Scorecard tab
+          # Make app-shell.html the app launch entrypoint while keeping scorecard.html for the Scorecard tab
           mv build-app/www/index.html build-app/www/scorecard.html
           sed -i 's|src="./index.html"|src="./scorecard.html"|g' build-app/www/app-shell.html
           mv build-app/www/app-shell.html build-app/www/index.html
 
-      - name: Initialize Capacitor Android project & compile APK
+      - name: Initialize Capacitor Android project (Modern Target + Legacy minSdk) & compile APK
         working-directory: build-app
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "JB Career Solutions" "com.jbcareersolutions.app" --web-dir www
           npx cap add android
+          # Guarantee modern targetSdk (34) + legacy minSdk (22) compatibility
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 22/g' android/variables.gradle
+          sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 34/g' android/variables.gradle
+          sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 34/g' android/variables.gradle
           npx cap sync android
           cd android
           chmod +x gradlew
