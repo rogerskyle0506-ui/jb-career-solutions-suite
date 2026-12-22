@@ -13,6 +13,34 @@ import scoreResume from "../core/engine/score-resume.js";
 import assessJobAlignment from "../core/engine/alignment/job-alignment.js";
 import downloadBrandedPdfReport from "./pdf-report.js";
 import buildCoachIntelligenceBrief from "../core/engine/coach-brief.js";
+import { initSharpButtonEffects } from "./button-effects.js";
+
+
+const BUILTIN_SAMPLE_RESUME = `JORDAN TAYLOR
+Toronto, ON | (416) 555-0148 | jordan.taylor@example.ca | linkedin.com/in/jordantaylor
+
+PROFESSIONAL SUMMARY
+Operations & Project Manager with 8+ years leading cross-functional service delivery and process improvement across Canadian financial and logistics organizations.
+
+CORE COMPETENCIES
+Project Management • Process Improvement • Stakeholder Management • Budget Management • Quality Assurance • Regulatory Compliance • Change Management • Power BI • Microsoft Excel
+
+WORK EXPERIENCE
+
+Senior Operations Manager | Maple Leaf Logistics | Toronto, ON
+Mar 2021 – Present
+• Led a cross-functional team of 18 staff across 3 regional hubs, improving on-time service delivery by 22% within 12 months.
+• Streamlined standard operating procedures (SOPs) and audit-ready reporting, reducing quarterly compliance exceptions by 35%.
+• Managed a $2.4M annual operating budget and negotiated vendor contracts that generated $180,000 in yearly cost savings.
+
+Operations Coordinator | NorthStar Financial Services | Mississauga, ON
+Jan 2018 – Feb 2021
+• Coordinated enterprise-wide onboarding workflows for 120+ clients, cutting average turnaround time by 18%.
+• Analysed service bottlenecks and partnered with IT leadership to automate weekly KPI dashboards in Power BI.
+
+EDUCATION & CERTIFICATIONS
+Bachelor of Commerce (BCom) | York University | Toronto, ON | 2017
+Project Management Professional (PMP) | Project Management Institute | 2020`;
 
 const state = {
   selectedFile: null,
@@ -24,6 +52,7 @@ const state = {
 
 const el = {
   form: document.getElementById("jb-scorecard-form"),
+  trySampleBtn: document.getElementById("jb-try-sample-btn"),
   dropzone: document.getElementById("jb-dropzone"),
   fileInput: document.getElementById("jb-resume-file"),
   fileSelectedPill: document.getElementById("jb-file-selected"),
@@ -472,6 +501,16 @@ function wireEvents() {
   if (!el.form) return;
 
   el.form.addEventListener("submit", handleFormSubmit);
+  el.trySampleBtn?.addEventListener("click", () => {
+    setSelectedFile(null);
+    if (el.pasteFallback) el.pasteFallback.open = true;
+    if (el.resumeTextarea) el.resumeTextarea.value = BUILTIN_SAMPLE_RESUME;
+    const expRadio = el.form?.querySelector('input[name="careerStage"][value="experienced_professional"]');
+    if (expRadio) expRadio.checked = true;
+    if (el.resetBtn) el.resetBtn.hidden = false;
+    el.form?.requestSubmit();
+  });
+
   el.handoffForm?.addEventListener("submit", handleCoachHandoffSubmit);
   el.resetBtn?.addEventListener("click", handleReset);
   el.rescanBtn?.addEventListener("click", handleReset);
@@ -553,4 +592,5 @@ function wireEvents() {
   });
 }
 
+initSharpButtonEffects();
 wireEvents();
