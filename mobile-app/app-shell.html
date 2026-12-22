@@ -8,7 +8,7 @@
              Python-generated sharp gold-flash buttons, offline cache,
              indexed WordPress navigation, Back-history, encrypted vault,
              and Jermaine's Admin Console.
-    @version 1.7.0 (Offline Bundled JBNotification.mp3 for Users & Admin)
+    @version 1.8.0 (Fixed Scorecard Iframe Recursion + Clean Embedded Scorecard)
   -->
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -428,8 +428,9 @@
   <!-- TAB 2: BUILT-IN RÉSUMÉ SCORECARD -->
   <section id="tab-scorecard" class="jb-tab-view" aria-label="Résumé Scorecard">
     <iframe
+      id="jb-scorecard-iframe"
       title="JB Career Solutions Free Résumé Scorecard"
-      src="./index.html"
+      src="./scorecard.html?embed=app"
       class="jb-scorecard-frame"
     ></iframe>
   </section>
@@ -718,6 +719,18 @@
   <script>
     (function () {
       "use strict";
+
+      // Guard against accidental self-nesting if opened inside an iframe
+      try {
+        if (window.self !== window.top && window.parent && window.parent.__JB_APP_BRIDGE__) {
+          document.body.innerHTML =
+            '<div style="padding:1.5rem;font-family:sans-serif;text-align:center;">' +
+            '<h2 style="margin:0 0 0.5rem;color:#22211F;">Scorecard File Missing</h2>' +
+            '<p style="color:#4A4741;">Make sure <code>web/index.html</code> is the Résumé Scorecard (not <code>app-shell.html</code>).</p>' +
+            '</div>';
+          return;
+        }
+      } catch (e) {}
 
       var PAGE_SIZE = 8;
       var FALLBACK_CACHE_KEY = "jb_app_wp_cache_v1";
