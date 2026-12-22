@@ -1,7 +1,8 @@
 # @file    .github/workflows/deploy-web-preview.yml
 # @purpose Validates rubric JSON integrity and publishes the static GitHub Pages
-#          preview bundle combining web/, core/, and assets/ with zero API waste.
-# @version 0.2.0
+#          preview bundle combining web/, core/, assets/, and the static
+#          app/update-manifest.json dev fallback with zero API waste.
+# @version 0.3.0
 
 name: Validate & Deploy Web Preview
 
@@ -13,6 +14,7 @@ on:
       - "web/**"
       - "core/**"
       - "assets/**"
+      - "mobile-app/updater/update-manifest.json"
       - ".github/workflows/deploy-web-preview.yml"
   workflow_dispatch:
 
@@ -59,18 +61,20 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Drop 1 v2 foundation verified. Live preview will publish automatically once web/index.html is added in Drop 2."
           fi
 
-      - name: Assemble static preview bundle
+      - name: Assemble static preview bundle + static app update manifest
         if: steps.check_web.outputs.ready == 'true'
         run: |
           rm -rf _site
-          mkdir -p _site/core _site/assets
+          mkdir -p _site/core _site/assets _site/app
           cp -R web/. _site/
           cp -R core/. _site/core/
           if [ -d "assets" ]; then
             cp -R assets/. _site/assets/
+          fi
+          if [ -f "mobile-app/updater/update-manifest.json" ]; then
+            cp mobile-app/updater/update-manifest.json _site/app/update-manifest.json
           fi
 
       - name: Configure GitHub Pages
