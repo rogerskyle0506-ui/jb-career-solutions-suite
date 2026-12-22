@@ -428,6 +428,76 @@
           <div id="jb-priority-cards" class="jb-priority-grid"></div>
         </div>
 
+
+        <!-- ================================================================
+             Optional Opt-In Coach Handoff (Strictly After Full Feedback)
+             ================================================================ -->
+        <section
+          id="jb-handoff-panel"
+          class="jb-panel jb-results-block"
+          aria-labelledby="jb-handoff-heading"
+        >
+          <p class="jb-card-kicker">Optional • Free Recruiter Review</p>
+          <h3 id="jb-handoff-heading" class="jb-block-title">
+            Send My Résumé &amp; Report to Jermaine
+          </h3>
+          <p class="jb-block-subtitle">
+            Want Jermaine to have your résumé and a private recruiter brief ready before a discovery call?
+            Opt in below to email it directly to JB Career Solutions. Nothing is stored on the website.
+          </p>
+
+          <form id="jb-handoff-form" style="margin-top: 1.25rem;" novalidate>
+            <div class="jb-two-col" style="margin-bottom: 1rem;">
+              <div>
+                <label class="jb-label" for="jb-handoff-name">
+                  Your Name <span class="jb-label__optional">(Optional)</span>
+                </label>
+                <input
+                  id="jb-handoff-name"
+                  class="jb-textarea"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="e.g., Jordan Taylor"
+                  style="min-height: 44px; resize: none;"
+                />
+              </div>
+              <div>
+                <label class="jb-label" for="jb-handoff-email">
+                  Your Email <span class="jb-label__optional">(So Jermaine can reply)</span>
+                </label>
+                <input
+                  id="jb-handoff-email"
+                  class="jb-textarea"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="e.g., jordan@example.ca"
+                  style="min-height: 44px; resize: none;"
+                />
+              </div>
+            </div>
+
+            <label style="display: flex; align-items: flex-start; gap: 0.65rem; margin-bottom: 1rem; cursor: pointer; font-size: 0.875rem; color: var(--jb-champagne);">
+              <input
+                id="jb-handoff-consent"
+                type="checkbox"
+                style="margin-top: 0.25rem; width: 18px; height: 18px; accent-color: var(--jb-gold);"
+              />
+              <span>
+                I consent to emailing my résumé and scorecard brief directly to Jermaine at
+                <strong>JB Career Solutions</strong> for a personal review. No copy is saved in any database.
+              </span>
+            </label>
+
+            <div id="jb-handoff-status" class="jb-alert" role="status" aria-live="polite" hidden></div>
+
+            <div class="jb-form-actions" style="margin-top: 1rem;">
+              <button id="jb-handoff-btn" type="submit" class="jb-btn jb-btn--gold">
+                Send My Résumé &amp; Report to Jermaine
+              </button>
+            </div>
+          </form>
+        </section>
+
         <!-- ================================================================
              Post-Feedback Next Steps (Strictly After Complete Feedback)
              ================================================================ -->
