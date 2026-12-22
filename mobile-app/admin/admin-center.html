@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <!--
+    @file    mobile-app/admin/admin-center.html
+    @purpose Split-Screen Admin Command Center for Jermaine Brown
+             (JB Career Solutions). Left pane: original résumé viewer /
+             inspector. Right pane: 25-category Coach Intelligence Brief,
+             searchable/filterable hash-chained audit log, and JSON export.
+    @version 1.0.0 (Phase 4, Drop 1)
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JB Career Solutions — Admin Command Center</title>
+  <link rel="stylesheet" href="../styles/tokens.css" />
+  <link rel="stylesheet" href="../styles/layout.css" />
+  <link rel="stylesheet" href="../styles/components.css" />
+  <link rel="stylesheet" href="../styles/responsive.css" />
+  <style>
+    .jb-admin-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .jb-admin-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding: 1rem 1.25rem;
+      background: var(--jb-surface-1);
+      border: 1px solid var(--jb-gold-border);
+      border-radius: var(--jb-radius-lg);
+    }
+    .jb-split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    @media (min-width: 960px) {
+      .jb-split-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        align-items: start;
+      }
+    }
+    .jb-pane {
+      background: var(--jb-surface-1);
+      border: 1px solid var(--jb-gold-border);
+      border-radius: var(--jb-radius-lg);
+      padding: 1.15rem;
+    }
+    .jb-pane__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--jb-border-light);
+    }
+    .jb-resume-preview {
+      width: 100%;
+      min-height: 440px;
+      padding: 1rem;
+      background: var(--jb-charcoal);
+      color: var(--jb-cream);
+      border: 1px solid var(--jb-border-strong);
+      border-radius: var(--jb-radius-md);
+      font-family: var(--jb-font-mono);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .jb-brief-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+    }
+    .jb-brief-table th,
+    .jb-brief-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--jb-border-light);
+      text-align: left;
+      vertical-align: top;
+    }
+    .jb-brief-table th {
+      color: var(--jb-gold-bright);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      width: 34%;
+    }
+    .jb-brief-table td {
+      color: var(--jb-champagne);
+    }
+    .jb-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .jb-filter-input,
+    .jb-filter-select {
+      min-height: 42px;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--jb-radius-sm);
+      border: 1px solid var(--jb-border-strong);
+      background: var(--jb-charcoal);
+      color: var(--jb-cream);
+      font-family: var(--jb-font-body);
+      font-size: 0.88rem;
+    }
+    .jb-filter-input {
+      flex: 1 1 220px;
+    }
+    .jb-audit-scroll {
+      margin-top: 0.85rem;
+      max-height: 360px;
+      overflow-y: auto;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .jb-audit-row {
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--jb-radius-sm);
+      border: 1px solid var(--jb-border-light);
+      background: var(--jb-charcoal);
+      font-size: 0.8rem;
+    }
+    .jb-audit-row__top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: var(--jb-cream);
+    }
+    .jb-audit-row__meta {
+      margin-top: 0.25rem;
+      font-family: var(--jb-font-mono);
+      font-size: 0.72rem;
+      color: var(--jb-muted-cream);
+      word-break: break-all;
+    }
+    .jb-subtabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .jb-subtab-btn.is-active {
+      border-color: var(--jb-gold-bright);
+      background: var(--jb-gold-tint-strong);
+    }
+  </style>
+</head>
+<body class="jb-scorecard-scope">
+  <div class="jb-admin-shell">
+    <header class="jb-admin-topbar">
+      <div>
+        <p class="jb-eyebrow">Phase 4 • Coach Command Center</p>
+        <h1 class="jb-section-title" style="margin: 0;">Split-Screen Recruiter &amp; Audit Console</h1>
+      </div>
+      <div class="jb-form-actions" style="margin: 0;">
+        <button id="jb-admin-load-sample-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
+          Load Sample Brief
+        </button>
+        <button id="jb-admin-export-brief-btn" type="button" class="jb-btn jb-btn--gold jb-btn--sm">
+          Export Brief JSON
+        </button>
+      </div>
+    </header>
+
+    <div id="jb-admin-alert" class="jb-alert jb-alert--info" role="status" aria-live="polite" hidden></div>
+
+    <div class="jb-split-grid">
+      <!-- LEFT PANE: Original Résumé Reference -->
+      <section class="jb-pane" aria-labelledby="jb-left-pane-title">
+        <div class="jb-pane__head">
+          <div>
+            <p class="jb-card-kicker" style="margin: 0;">Left Pane • Reference</p>
+            <h2 id="jb-left-pane-title" class="jb-card__title" style="margin: 0;">Candidate Résumé</h2>
+          </div>
+          <label class="jb-btn jb-btn--ghost jb-btn--sm" style="margin: 0;">
+            Load .TXT
+            <input id="jb-admin-txt-input" type="file" accept=".txt,text/plain" hidden />
+          </label>
+        </div>
+
+        <p class="jb-field-hint">
+          Paste or load a candidate’s résumé text here for side-by-side reference during a discovery call, then click <strong>Generate 25-Point Brief</strong>.
+        </p>
+
+        <textarea
+          id="jb-admin-resume-input"
+          class="jb-resume-preview"
+          placeholder="Paste candidate résumé text here..."
+        ></textarea>
+
+        <div class="jb-form-actions" style="margin-top: 0.85rem;">
+          <button id="jb-admin-build-brief-btn" type="button" class="jb-btn jb-btn--gold">
+            Generate 25-Point Brief
+          </button>
+          <button id="jb-admin-clear-resume-btn" type="button" class="jb-btn jb-btn--ghost">
+            Clear
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: 25-Category Brief & Hash-Chained Audit Inspector -->
+      <section class="jb-pane" aria-labelledby="jb-right-pane-title">
+        <div class="jb-pane__head">
+          <div>
+            <p class="jb-card-kicker" style="margin: 0;">Right Pane • Intelligence</p>
+            <h2 id="jb-right-pane-title" class="jb-card__title" style="margin: 0;">Coach Brief &amp; Audit Log</h2>
+          </div>
+          <span id="jb-admin-chain-badge" class="jb-vault-badge">Chain Unchecked</span>
+        </div>
+
+        <div class="jb-subtabs" role="tablist">
+          <button id="jb-subtab-brief-btn" type="button" class="jb-btn jb-btn--ghost jb-btn--sm jb-subtab-btn is-active">
+            25-Category Brief
+          </button>
+          <button id="jb-subtab-audit-btn" type="button" class="jb-btn jb-btn--ghost jb-btn--sm jb-subtab-btn">
+            Audit Log Inspector
+          </button>
+        </div>
+
+        <!-- Sub-view A: 25-Category Brief -->
+        <div id="jb-subview-brief">
+          <div class="jb-filter-row">
+            <input
+              id="jb-brief-search"
+              class="jb-filter-input"
+              type="search"
+              placeholder="Filter categories (e.g., turnover, salary, LinkedIn, English)..."
+            />
+          </div>
+          <table class="jb-brief-table" aria-label="25-Category Coach Intelligence Brief">
+            <tbody id="jb-brief-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Sub-view B: Audit Log Inspector -->
+        <div id="jb-subview-audit" hidden>
+          <div class="jb-filter-row">
+            <input
+              id="jb-audit-search"
+              class="jb-filter-input"
+              type="search"
+              placeholder="Search action or user ID..."
+            />
+            <select id="jb-audit-severity" class="jb-filter-select" aria-label="Filter by severity">
+              <option value="all">All Severities</option>
+              <option value="info">Info</option>
+              <option value="warn">Warn</option>
+              <option value="error">Error</option>
+            </select>
+            <button id="jb-admin-verify-btn" type="button" class="jb-btn jb-btn--gold jb-btn--sm">
+              Verify Chain
+            </button>
+          </div>
+          <div id="jb-admin-audit-list" class="jb-audit-scroll"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="../scripts/admin-center.js"></script>
+</body>
+</html>
