@@ -2,7 +2,7 @@
  * @file    mobile-app/sync/wp-content-sync.js
  * @purpose Offline-first WordPress REST API indexer & cache engine for the
  *          JB Career Solutions Android App.
- * @version 1.0.0
+ * @version 1.1.0 (Hardened XSS Sanitizer + In-App Internal Links)
  *
  * - Fetches pages, posts, and categories from jbcareersolutions.com/wp-json/wp/v2/
  * - Automatically builds parent -> child folder indexes (e.g., FAQ -> 10 FAQ items)
@@ -71,24 +71,56 @@ function sanitizeWordPressHtml(rawHtml) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(String(rawHtml || ""), "text/html");
 
-  // Remove scripts, styles, forms, and WordPress share widgets
+  // Remove executable, embedded, or WordPress theme-widget elements
   doc
-    .querySelectorAll("script, style, iframe, form, .sharedaddy, .jp-relatedposts, .sd-sharing-enabled")
+    .querySelectorAll(
+      "script, style, iframe, object, embed, svg, form, noscript, meta, link, .sharedaddy, .jp-relatedposts, .sd-sharing-enabled"
+    )
     .forEach((node) => node.remove());
 
-  // Strip inline style/class bloat so native app CSS controls the look
+  // Strip inline style/class bloat, ALL inline on* event handlers, and unsafe URLs
   doc.querySelectorAll("*").forEach((el) => {
     el.removeAttribute("style");
     el.removeAttribute("class");
     el.removeAttribute("width");
     el.removeAttribute("height");
+    el.removeAttribute("srcset");
+    el.removeAttribute("sizes");
+
+    Array.from(el.attributes).forEach((attr) => {
+      if (attr.name.toLowerCase().startsWith("on")) {
+        el.removeAttribute(attr.name);
+      }
+    });
+
+    if (el.tagName === "IMG") {
+      const src = (el.getAttribute("src") || "").trim();
+      if (!/^https?:\/\//i.test(src)) {
+        el.remove();
+      } else {
+        el.setAttribute("loading", "lazy");
+        el.setAttribute("decoding", "async");
+      }
+      return;
+    }
+
     if (el.tagName === "A") {
-      const href = el.getAttribute("href") || "";
-      if (href.startsWith("https://jbcareersolutions.com") || href.startsWith("/")) {
+      const href = (el.getAttribute("href") || "").trim();
+      if (/^(javascript|vbscript|data):/i.test(href)) {
+        el.removeAttribute("href");
+      } else if (
+        href.startsWith("https://jbcareersolutions.com") ||
+        href.startsWith("http://jbcareersolutions.com") ||
+        href.startsWith("/")
+      ) {
+        // Keep internal site links 100% inside the app instead of jumping to WordPress
         el.setAttribute("data-jb-internal-href", href);
-      } else if (href.startsWith("http")) {
+        el.setAttribute("href", "#");
+      } else if (/^https?:\/\//i.test(href)) {
         el.setAttribute("target", "_blank");
         el.setAttribute("rel", "noopener noreferrer");
+      } else if (!/^(mailto:|tel:|#)/i.test(href)) {
+        el.removeAttribute("href");
       }
     }
   });
