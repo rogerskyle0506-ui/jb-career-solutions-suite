@@ -1,0 +1,390 @@
+{
+  "_file": "core/dictionaries/canadian-english.json",
+  "_purpose": "Editable Canadian English spelling, résumé privacy hygiene, and Canadian/international credential recognition dictionary for JB Career Solutions.",
+  "_version": "1.0.0",
+  "spellingPairs": [
+    {
+      "nonCanadian": "color",
+      "canadian": "colour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "colors",
+      "canadian": "colours",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "favor",
+      "canadian": "favour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "favorable",
+      "canadian": "favourable",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "honor",
+      "canadian": "honour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "honors",
+      "canadian": "honours",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "labor",
+      "canadian": "labour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "neighbor",
+      "canadian": "neighbour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "neighborhood",
+      "canadian": "neighbourhood",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "behavior",
+      "canadian": "behaviour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "behavioral",
+      "canadian": "behavioural",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "endeavor",
+      "canadian": "endeavour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "rigor",
+      "canadian": "rigour",
+      "group": "-our"
+    },
+    {
+      "nonCanadian": "center",
+      "canadian": "centre",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "centers",
+      "canadian": "centres",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "centered",
+      "canadian": "centred",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "meter",
+      "canadian": "metre",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "meters",
+      "canadian": "metres",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "caliber",
+      "canadian": "calibre",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "theater",
+      "canadian": "theatre",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "fiber",
+      "canadian": "fibre",
+      "group": "-re"
+    },
+    {
+      "nonCanadian": "defense",
+      "canadian": "defence",
+      "group": "-ce"
+    },
+    {
+      "nonCanadian": "offense",
+      "canadian": "offence",
+      "group": "-ce"
+    },
+    {
+      "nonCanadian": "pretense",
+      "canadian": "pretence",
+      "group": "-ce"
+    },
+    {
+      "nonCanadian": "traveling",
+      "canadian": "travelling",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "traveled",
+      "canadian": "travelled",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "traveler",
+      "canadian": "traveller",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "canceled",
+      "canadian": "cancelled",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "canceling",
+      "canadian": "cancelling",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "counseling",
+      "canadian": "counselling",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "counseled",
+      "canadian": "counselled",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "counselor",
+      "canadian": "counsellor",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "modeling",
+      "canadian": "modelling",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "modeled",
+      "canadian": "modelled",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "labeling",
+      "canadian": "labelling",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "labeled",
+      "canadian": "labelled",
+      "group": "-ll-"
+    },
+    {
+      "nonCanadian": "fulfill",
+      "canadian": "fulfil",
+      "group": "-l"
+    },
+    {
+      "nonCanadian": "enrollment",
+      "canadian": "enrolment",
+      "group": "-l"
+    },
+    {
+      "nonCanadian": "installment",
+      "canadian": "instalment",
+      "group": "-l"
+    },
+    {
+      "nonCanadian": "catalog",
+      "canadian": "catalogue",
+      "group": "-ogue"
+    },
+    {
+      "nonCanadian": "dialog",
+      "canadian": "dialogue",
+      "group": "-ogue"
+    },
+    {
+      "nonCanadian": "analyze",
+      "canadian": "analyse",
+      "group": "-yse",
+      "note": "Both 'analyze' and 'analyse' appear in Canada; consistency is preferred."
+    },
+    {
+      "nonCanadian": "analyzing",
+      "canadian": "analysing",
+      "group": "-yse"
+    },
+    {
+      "nonCanadian": "analyzed",
+      "canadian": "analysed",
+      "group": "-yse"
+    },
+    {
+      "nonCanadian": "organise",
+      "canadian": "organize",
+      "group": "-ize"
+    },
+    {
+      "nonCanadian": "organised",
+      "canadian": "organized",
+      "group": "-ize"
+    },
+    {
+      "nonCanadian": "organising",
+      "canadian": "organizing",
+      "group": "-ize"
+    },
+    {
+      "nonCanadian": "optimise",
+      "canadian": "optimize",
+      "group": "-ize"
+    },
+    {
+      "nonCanadian": "optimised",
+      "canadian": "optimized",
+      "group": "-ize"
+    },
+    {
+      "nonCanadian": "prioritise",
+      "canadian": "prioritize",
+      "group": "-ize"
+    },
+    {
+      "nonCanadian": "specialise",
+      "canadian": "specialize",
+      "group": "-ize"
+    },
+    {
+      "nonCanadian": "utilised",
+      "canadian": "utilized",
+      "group": "-ize"
+    }
+  ],
+  "canadianProvincesAndTerritories": [
+    "ON",
+    "QC",
+    "BC",
+    "AB",
+    "MB",
+    "SK",
+    "NS",
+    "NB",
+    "NL",
+    "PE",
+    "NT",
+    "NU",
+    "YT",
+    "Ontario",
+    "Quebec",
+    "Québec",
+    "British Columbia",
+    "Alberta",
+    "Manitoba",
+    "Saskatchewan",
+    "Nova Scotia",
+    "New Brunswick",
+    "Newfoundland",
+    "Labrador",
+    "Prince Edward Island",
+    "Northwest Territories",
+    "Nunavut",
+    "Yukon"
+  ],
+  "unnecessaryPersonalInfoPatterns": [
+    {
+      "id": "sin",
+      "label": "Social Insurance Number (SIN)",
+      "pattern": "\\b(sin\\s*[:#]?\\s*\\d{3}[-\\s]?\\d{3}[-\\s]?\\d{3}|social\\s+insurance\\s+number)\\b"
+    },
+    {
+      "id": "dob",
+      "label": "Date of Birth or Age",
+      "pattern": "\\b(date\\s+of\\s+birth|d\\.?o\\.?b\\.?|birth\\s*date|age\\s*[:=]\\s*\\d{2})\\b"
+    },
+    {
+      "id": "marital",
+      "label": "Marital Status",
+      "pattern": "\\b(marital\\s+status|married|single|divorced|widowed)\\b"
+    },
+    {
+      "id": "nationality",
+      "label": "Nationality or Citizenship Status",
+      "pattern": "\\b(nationality\\s*:|visa\\s+status\\s*:|work\\s+permit\\s+number)\\b"
+    },
+    {
+      "id": "photo_mention",
+      "label": "Headshot / Photo Reference",
+      "pattern": "\\b(headshot\\s+attached|photo\\s+attached)\\b"
+    }
+  ],
+  "genericObjectivePatterns": [
+    "seeking a challenging (position|role|opportunity)",
+    "looking for a (challenging|dynamic|fast-paced) (position|role|opportunity)",
+    "to obtain a (position|role) (where|that) i can",
+    "seeking an entry[- ]level (position|role) to utilize my skills",
+    "dedicated professional seeking to leverage"
+  ],
+  "referencesLinePatterns": [
+    "references available upon request",
+    "references furnished upon request",
+    "references provided upon request",
+    "references on request"
+  ],
+  "credentialRecognition": {
+    "canadianAndGlobalDesignations": [
+      "CPA",
+      "P.Eng",
+      "PMP",
+      "CHRP",
+      "CHRL",
+      "CHRE",
+      "CFA",
+      "MBA",
+      "MSc",
+      "MA",
+      "PhD",
+      "BSc",
+      "BA",
+      "BCom",
+      "BBA",
+      "BEng",
+      "LLB",
+      "JD",
+      "RN",
+      "RPN",
+      "LPN",
+      "Red Seal",
+      "CISA",
+      "CISSP",
+      "ITIL",
+      "Six Sigma",
+      "Lean",
+      "Scrum Master",
+      "CSM",
+      "PROSCI",
+      "CFP",
+      "CIM",
+      "C.Tech",
+      "CET",
+      "OACETT",
+      "ACCA",
+      "CA"
+    ],
+    "equivalencySignals": [
+      "WES",
+      "ECA",
+      "IQAS",
+      "ICAS",
+      "CES",
+      "ICES",
+      "Educational Credential Assessment",
+      "Canadian equivalency",
+      "World Education Services"
+    ]
+  }
+}
