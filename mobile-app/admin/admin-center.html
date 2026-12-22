@@ -4,10 +4,9 @@
   <!--
     @file    mobile-app/admin/admin-center.html
     @purpose Split-Screen Admin Command Center for Jermaine Brown
-             (JB Career Solutions). Left pane: PDF/DOCX/TXT résumé viewer &
-             career-stage/job-posting controls. Right pane: 25-category Coach
-             Intelligence Brief, searchable hash-chained audit log, and export.
-    @version 1.1.0 (Phase 4, Drop 2)
+             (JB Career Solutions), matched to live light-luxury theme with
+             Python-generated sharp gold-flash buttons.
+    @version 1.2.0 (Live Theme & Python Buttons Sync)
   -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -15,6 +14,7 @@
   <link rel="stylesheet" href="../styles/tokens.css" />
   <link rel="stylesheet" href="../styles/layout.css" />
   <link rel="stylesheet" href="../styles/components.css" />
+  <link rel="stylesheet" href="../styles/buttons.css" />
   <link rel="stylesheet" href="../styles/responsive.css" />
   <style>
     .jb-admin-shell {
@@ -30,9 +30,10 @@
       gap: 0.75rem;
       margin-bottom: 1.25rem;
       padding: 1rem 1.25rem;
-      background: var(--jb-surface-1);
-      border: 1px solid var(--jb-gold-border);
+      background: #FFFFFF;
+      border: 1px solid var(--jb-border-light);
       border-radius: var(--jb-radius-lg);
+      box-shadow: var(--jb-shadow-sm);
     }
     .jb-split-grid {
       display: grid;
@@ -46,10 +47,11 @@
       }
     }
     .jb-pane {
-      background: var(--jb-surface-1);
-      border: 1px solid var(--jb-gold-border);
+      background: #FFFFFF;
+      border: 1px solid var(--jb-border-light);
       border-radius: var(--jb-radius-lg);
-      padding: 1.15rem;
+      padding: 1.25rem;
+      box-shadow: var(--jb-shadow-md);
     }
     .jb-pane__head {
       display: flex;
@@ -65,8 +67,8 @@
       width: 100%;
       min-height: 360px;
       padding: 1rem;
-      background: var(--jb-charcoal);
-      color: var(--jb-cream);
+      background: #FDFAF3;
+      color: var(--jb-text-primary);
       border: 1px solid var(--jb-border-strong);
       border-radius: var(--jb-radius-md);
       font-family: var(--jb-font-mono);
@@ -88,14 +90,15 @@
       vertical-align: top;
     }
     .jb-brief-table th {
-      color: var(--jb-gold-bright);
+      color: var(--jb-gold-deep);
       font-size: 0.74rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       width: 34%;
     }
     .jb-brief-table td {
-      color: var(--jb-champagne);
+      color: var(--jb-text-secondary);
     }
     .jb-filter-row {
       display: flex;
@@ -107,10 +110,10 @@
     .jb-filter-select {
       min-height: 42px;
       padding: 0.5rem 0.75rem;
-      border-radius: var(--jb-radius-sm);
+      border-radius: 6px;
       border: 1px solid var(--jb-border-strong);
-      background: var(--jb-charcoal);
-      color: var(--jb-cream);
+      background: #FFFFFF;
+      color: var(--jb-text-primary);
       font-family: var(--jb-font-body);
       font-size: 0.88rem;
     }
@@ -126,9 +129,9 @@
     }
     .jb-audit-row {
       padding: 0.7rem 0.85rem;
-      border-radius: var(--jb-radius-sm);
+      border-radius: 8px;
       border: 1px solid var(--jb-border-light);
-      background: var(--jb-charcoal);
+      background: var(--jb-surface-2);
       font-size: 0.8rem;
     }
     .jb-audit-row__top {
@@ -136,13 +139,13 @@
       justify-content: space-between;
       gap: 0.5rem;
       font-weight: 700;
-      color: var(--jb-cream);
+      color: var(--jb-text-primary);
     }
     .jb-audit-row__meta {
       margin-top: 0.25rem;
       font-family: var(--jb-font-mono);
       font-size: 0.72rem;
-      color: var(--jb-muted-cream);
+      color: var(--jb-text-muted);
       word-break: break-all;
     }
     .jb-vault-badge {
@@ -151,30 +154,31 @@
       font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.04em;
-      border: 1px solid var(--jb-gold-border);
-      background: var(--jb-surface-2);
-      color: var(--jb-gold-bright);
+      border: 1px solid #DFCFA8;
+      background: var(--jb-gold-pill-bg);
+      color: var(--jb-gold-deep);
     }
     .jb-vault-badge[data-state="unlocked"] {
-      border-color: rgba(70, 196, 140, 0.55);
-      background: rgba(70, 196, 140, 0.14);
-      color: #46c48c;
+      border-color: rgba(30, 126, 85, 0.35);
+      background: var(--jb-tier-strong-bg);
+      color: var(--jb-tier-strong);
     }
     .jb-audit-item__sev {
-      padding: 0.12rem 0.45rem;
+      padding: 0.14rem 0.5rem;
       border-radius: 999px;
       font-size: 0.68rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
     .jb-audit-item__sev--info {
-      background: rgba(200, 162, 74, 0.16);
-      color: var(--jb-gold-bright);
+      background: var(--jb-gold-pill-bg);
+      color: var(--jb-gold-deep);
     }
     .jb-audit-item__sev--warn,
     .jb-audit-item__sev--error {
-      background: rgba(230, 148, 76, 0.2);
-      color: #f0ab6e;
+      background: var(--jb-tier-developing-bg);
+      color: var(--jb-tier-developing);
     }
     .jb-subtabs {
       display: flex;
@@ -182,8 +186,9 @@
       margin-top: 0.75rem;
     }
     .jb-subtab-btn.is-active {
-      border-color: var(--jb-gold-bright);
-      background: var(--jb-gold-tint-strong);
+      border-color: var(--jb-gold) !important;
+      background: var(--jb-gold-pill-bg) !important;
+      color: var(--jb-gold-deep) !important;
     }
   </style>
 </head>
