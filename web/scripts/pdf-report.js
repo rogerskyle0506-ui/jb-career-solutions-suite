@@ -2,7 +2,7 @@
  * @file    web/scripts/pdf-report.js
  * @purpose Generates a branded Black, Gold & Cream downloadable PDF report
  *          100% inside the user's browser (zero server upload, zero cost).
- * @version 1.0.0
+ * @version 1.2.0 (Matched to Live Site Palette)
  */
 
 const JSPDF_ESM_URL = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm";
@@ -57,13 +57,13 @@ export async function downloadBrandedPdfReport(report, alignmentResult, brandCon
     const contentW = pageW - margin * 2;
     let y = 0;
 
-    // Palette RGB
-    const obsidian = [13, 13, 14];
-    const gold = [200, 162, 74];
-    const goldDeep = [138, 104, 32];
-    const cream = [246, 241, 231];
-    const ink = [26, 26, 28];
-    const muted = [92, 88, 82];
+    // Exact Live JB Career Solutions Palette RGB (#171717, #C7A24A, #735A2D, #F9F9F7, #22211F)
+    const obsidian = [23, 23, 23];
+    const gold = [199, 162, 74];
+    const goldDeep = [115, 90, 45];
+    const cream = [249, 249, 247];
+    const ink = [34, 33, 31];
+    const muted = [110, 106, 97];
 
     const ensureSpace = (needed = 60) => {
       if (y + needed > pageH - 54) {
