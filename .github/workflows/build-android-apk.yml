@@ -1,9 +1,9 @@
 # @file    .github/workflows/build-android-apk.yml
 # @purpose Compiles the standalone JB Career Solutions Android APK
 #          (com.jbcareersolutions.app) automatically in GitHub Actions using
-#          Capacitor 6 — modern Android targetSdk 34 (avoids OS/Play flags)
-#          with legacy minSdk 22 support (Android 5.1+).
-# @version 1.1.0
+#          Capacitor 6 — includes encrypted vault/audit modules, modern
+#          targetSdk 34, legacy minSdk 22 (Android 5.1+), and APK SHA-256.
+# @version 1.2.0 (Phase 3, Drop 2)
 
 name: Build JB Career Solutions Android APK
 
@@ -41,17 +41,19 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Assemble Capacitor web bundle (app-shell + Scorecard + core + assets)
+      - name: Assemble Capacitor web bundle (app-shell + Scorecard + core + security + assets)
         run: |
           rm -rf build-app
-          mkdir -p build-app/www/core build-app/www/assets build-app/www/sync build-app/www/updater
+          mkdir -p build-app/www/core build-app/www/assets build-app/www/sync build-app/www/updater build-app/www/security build-app/www/scripts
           cp -R web/. build-app/www/
           cp -R core/. build-app/www/core/
           if [ -d "assets" ]; then cp -R assets/. build-app/www/assets/; fi
           cp mobile-app/app-shell.html build-app/www/app-shell.html
           cp mobile-app/sync/wp-content-sync.js build-app/www/sync/
           cp mobile-app/updater/apk-updater.js build-app/www/updater/
-          # Make app-shell.html the app launch entrypoint while keeping scorecard.html for the Scorecard tab
+          if [ -d "mobile-app/security" ]; then cp -R mobile-app/security/. build-app/www/security/; fi
+          if [ -d "mobile-app/scripts" ]; then cp -R mobile-app/scripts/. build-app/www/scripts/; fi
+          # Keep Scorecard accessible inside the Scorecard tab while launching app-shell.html
           mv build-app/www/index.html build-app/www/scorecard.html
           sed -i 's|src="./index.html"|src="./scorecard.html"|g' build-app/www/app-shell.html
           mv build-app/www/app-shell.html build-app/www/index.html
@@ -62,6 +64,13 @@ jobs:
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "JB Career Solutions" "com.jbcareersolutions.app" --web-dir www
+          node -e '
+            const fs = require("fs");
+            const cfgPath = "capacitor.config.json";
+            const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+            cfg.server = { androidScheme: "https" };
+            fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+          '
           npx cap add android
           # Guarantee modern targetSdk (34) + legacy minSdk (22) compatibility
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 22/g' android/variables.gradle
@@ -72,9 +81,21 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload Android APK artifact
+      - name: Generate SHA-256 checksum for update-manifest.json
+        run: |
+          APK_PATH="build-app/android/app/build/outputs/apk/debug/app-debug.apk"
+          sha256sum "$APK_PATH" > "${APK_PATH}.sha256"
+          HASH="$(cut -d ' ' -f 1 "${APK_PATH}.sha256")"
+          echo "### JB Career Solutions APK Build Checksum" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256: $HASH" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Android APK & SHA-256 checksum artifacts
         uses: actions/upload-artifact@v4
         with:
           name: JB-Career-Solutions-Android-APK
-          path: build-app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            build-app/android/app/build/outputs/apk/debug/app-debug.apk
+            build-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
           retention-days: 30
