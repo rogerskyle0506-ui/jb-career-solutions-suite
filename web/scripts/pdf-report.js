@@ -19,6 +19,33 @@ async function loadJsPdf() {
  * Generates and downloads a branded JB Career Solutions Scorecard PDF.
  * Falls back gracefully to window.print() if offline or CDN-blocked.
  */
+
+async function loadBrandLogoDataUrl() {
+  const candidates = [
+    new URL("../assets/brand/logos/jb-logo.jpg", import.meta.url).href,
+    new URL("../../assets/brand/logos/jb-logo.jpg", import.meta.url).href,
+  ];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      if (typeof dataUrl === "string" && dataUrl.startsWith("data:image/")) {
+        return dataUrl;
+      }
+    } catch {
+      // Try next path silently
+    }
+  }
+  return null;
+}
+
 export async function downloadBrandedPdfReport(report, alignmentResult, brandConfig) {
   try {
     const JsPDF = await loadJsPdf();
@@ -61,20 +88,31 @@ export async function downloadBrandedPdfReport(report, alignmentResult, brandCon
     };
 
     // --- Executive Black & Gold Header Banner ---
+    const logoDataUrl = await loadBrandLogoDataUrl();
+    const textX = logoDataUrl ? margin + 74 : margin;
+
     doc.setFillColor(...obsidian);
     doc.rect(0, 0, pageW, 108, "F");
     doc.setFillColor(...gold);
     doc.rect(0, 108, pageW, 4, "F");
 
+    if (logoDataUrl) {
+      doc.setFillColor(252, 249, 243);
+      doc.setDrawColor(...gold);
+      doc.setLineWidth(1.1);
+      doc.roundedRect(margin, 22, 60, 60, 8, 8, "FD");
+      doc.addImage(logoDataUrl, "JPEG", margin + 3, 25, 54, 54);
+    }
+
     doc.setFont("times", "bold");
     doc.setFontSize(20);
     doc.setTextColor(247, 243, 234);
-    doc.text("JB Career Solutions", margin, 42);
+    doc.text("JB Career Solutions", textX, 42);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     doc.setTextColor(...gold);
-    doc.text("STRATEGY BEFORE DOCUMENTS  •  FREE CANADIAN RÉSUMÉ SCORECARD", margin, 58);
+    doc.text("STRATEGY BEFORE DOCUMENTS  •  FREE CANADIAN RÉSUMÉ SCORECARD", textX, 58);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9.5);
@@ -84,7 +122,7 @@ export async function downloadBrandedPdfReport(report, alignmentResult, brandCon
       month: "long",
       day: "numeric",
     });
-    doc.text(`Career Stage: ${report.careerStageLabel}  |  Generated: ${dateStr}`, margin, 82);
+    doc.text(`Career Stage: ${report.careerStageLabel}  |  Generated: ${dateStr}`, textX, 82);
 
     // Score Badge in Header
     doc.setFillColor(28, 28, 32);
