@@ -2,7 +2,7 @@
  * @file    mobile-app/scripts/auth-ui.js
  * @purpose Wires the encrypted Profile & Vault tab and Jermaine's private
  *          Admin Audit Console inside mobile-app/app-shell.html.
- * @version 1.0.0 (Phase 3, Drop 2 — Encrypted Auth & Audit UI)
+ * @version 1.1.0 (Offline Bundled Notifications for Users & Admin)
  *
  * Security notes:
  * - Client-side AES-256-GCM encryption runs via Web Crypto API (HTTPS / Capacitor).
@@ -25,6 +25,22 @@ import {
 
 const PROFILE_VAULT_KEY = "jb_app_encrypted_profile_v1";
 const AUDIT_STORAGE_KEY = "jb_app_security_audit_chain_v1";
+
+
+function sendBridgeNotification(channel, title, body) {
+  try {
+    const bridge = window.__JB_APP_BRIDGE__;
+    if (channel === "admin" && bridge && typeof bridge.notifyAdmin === "function") {
+      bridge.notifyAdmin(title, body);
+      return;
+    }
+    if (bridge && typeof bridge.notifyUser === "function") {
+      bridge.notifyUser(title, body);
+    }
+  } catch {
+    // Non-fatal
+  }
+}
 
 function escapeHtml(text) {
   return String(text || "")
@@ -306,6 +322,9 @@ export function initAuthUi() {
       syncUiState();
       if (res.session?.role === "admin") {
         await logNavAudit("admin_console_opened", { source: "vault_unlock" });
+        sendBridgeNotification("admin", "Admin Console Unlocked", "JB Career Solutions Admin Console is active.");
+      } else {
+        sendBridgeNotification("user", "Profile Vault Unlocked", "Your encrypted JB Career Solutions profile is ready.");
       }
     } catch (err) {
       setStatusBanner(
@@ -343,12 +362,14 @@ export function initAuthUi() {
         "Integrity check passed: all " + result.totalEntries + " hash-chained entries are intact with zero detected tampering.",
         "info"
       );
+      sendBridgeNotification("admin", "Audit Chain Verified", "All " + result.totalEntries + " security log entries are intact.");
     } else {
       setStatusBanner(
         els.auditStatus,
         "Warning: chain mismatch detected at entry index " + result.brokenAtIndex + " of " + result.totalEntries + ".",
         "error"
       );
+      sendBridgeNotification("admin", "Audit Chain Warning", "Hash mismatch detected at entry #" + result.brokenAtIndex + ".");
     }
   });
 
@@ -381,6 +402,7 @@ export function initAuthUi() {
       "Exported " + entries.length + " zero-PII audit log entries as JSON.",
       "info"
     );
+    sendBridgeNotification("admin", "Audit Log Exported", "Exported " + entries.length + " audit entries as JSON.");
   });
 
   // Admin: Flush Audit Logs to Jermaine's HTTPS Server
@@ -406,6 +428,7 @@ export function initAuthUi() {
           "Uploaded " + res.flushed + " audit log entries to server cleanly.",
           "info"
         );
+        sendBridgeNotification("admin", "Audit Logs Synced", "Uploaded " + res.flushed + " entries to the server.");
       } else {
         setStatusBanner(
           els.auditStatus,
