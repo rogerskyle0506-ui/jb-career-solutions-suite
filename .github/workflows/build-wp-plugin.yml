@@ -1,7 +1,8 @@
 # @file    .github/workflows/build-wp-plugin.yml
-# @purpose Packages wordpress/jb-resume-scorecard/, web/, and core/ into a
-#          ready-to-install jb-resume-scorecard.zip WordPress plugin artifact.
-# @version 1.0.0
+# @purpose Packages wordpress/jb-resume-scorecard/, web/, core/, and assets/
+#          into a ready-to-install jb-resume-scorecard.zip WordPress plugin
+#          with paths matching GitHub Pages 1-for-1.
+# @version 1.1.0
 
 name: Build WordPress Plugin Zip
 
@@ -31,11 +32,11 @@ jobs:
       - name: Assemble jb-resume-scorecard plugin bundle
         run: |
           rm -rf dist jb-resume-scorecard.zip
-          mkdir -p dist/jb-resume-scorecard/web dist/jb-resume-scorecard/core dist/jb-resume-scorecard/assets
+          mkdir -p dist/jb-resume-scorecard/web/core dist/jb-resume-scorecard/web/assets
           cp wordpress/jb-resume-scorecard/jb-resume-scorecard.php dist/jb-resume-scorecard/
           cp -R web/. dist/jb-resume-scorecard/web/
-          cp -R core/. dist/jb-resume-scorecard/core/
-          if [ -d "assets" ]; then cp -R assets/. dist/jb-resume-scorecard/assets/; fi
+          cp -R core/. dist/jb-resume-scorecard/web/core/
+          if [ -d "assets" ]; then cp -R assets/. dist/jb-resume-scorecard/web/assets/; fi
           cd dist
           zip -r ../jb-resume-scorecard.zip jb-resume-scorecard
 
