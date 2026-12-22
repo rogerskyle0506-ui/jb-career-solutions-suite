@@ -4,7 +4,7 @@
  *          Checks Jermaine's server first, falls back to static GitHub Pages
  *          manifest in dev mode (zero GitHub REST API calls), and respects
  *          ETag + 12-hour cooldown to treat API calls like gold.
- * @version 1.0.0
+ * @version 1.1.0 (Per-URL ETag & Cooldown Banner Fix)
  */
 
 const CURRENT_APP_VERSION = "1.0.0";
@@ -68,17 +68,30 @@ export async function checkForAppUpdate({ force = false } = {}) {
 
   const meta = readMeta();
   if (!force && meta.lastCheckedAt && Date.now() - meta.lastCheckedAt < COOLDOWN_MS) {
+    const cached = meta.lastManifest || null;
+    if (cached && compareSemver(cached.latestVersion, CURRENT_APP_VERSION) > 0) {
+      return {
+        status: "update_available",
+        currentVersion: CURRENT_APP_VERSION,
+        latestVersion: cached.latestVersion,
+        apkUrl: cached.apkUrl || "",
+        sha256: cached.sha256 || "",
+        changelog: cached.changelog || "",
+        source: meta.sourceUrl === PRIMARY_MANIFEST_URL ? "self_hosted" : "github_fallback",
+      };
+    }
     return {
       status: "cooldown",
       currentVersion: CURRENT_APP_VERSION,
-      cachedManifest: meta.lastManifest || null,
+      cachedManifest: cached,
     };
   }
 
   const urls = [PRIMARY_MANIFEST_URL, DEV_FALLBACK_MANIFEST_URL];
   for (const url of urls) {
     try {
-      const result = await fetchManifestWithETag(url, meta.etag);
+      const etagForUrl = meta.sourceUrl === url ? meta.etag : "";
+      const result = await fetchManifestWithETag(url, etagForUrl);
       const now = Date.now();
 
       if (result.notModified) {
