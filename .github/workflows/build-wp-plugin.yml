@@ -13,6 +13,7 @@ on:
       - "wordpress/**"
       - "web/**"
       - "core/**"
+      - "assets/**"
       - ".github/workflows/build-wp-plugin.yml"
   workflow_dispatch:
 
@@ -30,10 +31,11 @@ jobs:
       - name: Assemble jb-resume-scorecard plugin bundle
         run: |
           rm -rf dist jb-resume-scorecard.zip
-          mkdir -p dist/jb-resume-scorecard/web dist/jb-resume-scorecard/core
+          mkdir -p dist/jb-resume-scorecard/web dist/jb-resume-scorecard/core dist/jb-resume-scorecard/assets
           cp wordpress/jb-resume-scorecard/jb-resume-scorecard.php dist/jb-resume-scorecard/
           cp -R web/. dist/jb-resume-scorecard/web/
           cp -R core/. dist/jb-resume-scorecard/core/
+          if [ -d "assets" ]; then cp -R assets/. dist/jb-resume-scorecard/assets/; fi
           cd dist
           zip -r ../jb-resume-scorecard.zip jb-resume-scorecard
 
