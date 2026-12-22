@@ -3,7 +3,7 @@
  * Plugin Name: JB Career Solutions — Free Canadian Résumé Scorecard
  * Plugin URI:  https://jbcareersolutions.com
  * Description: Browser-first, privacy-safe 100-point Canadian Résumé Scorecard with separate job-posting alignment, branded PDF report export, and optional opt-in Coach Intelligence Brief email handoff to Jermaine. Embed anywhere using [jb_resume_scorecard].
- * Version:     1.2.0
+ * Version:     1.3.0
  * Author:      Rabbit Productions for JB Career Solutions
  * Text Domain: jb-resume-scorecard
  *
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('JB_SCORECARD_VERSION', '1.2.0');
+define('JB_SCORECARD_VERSION', '1.3.0');
 define('JB_SCORECARD_DIR', plugin_dir_path(__FILE__));
 define('JB_SCORECARD_URL', plugin_dir_url(__FILE__));
 define('JB_COACH_RECIPIENT_EMAIL', 'jermaine@jbcareersolutions.com');
@@ -60,19 +60,36 @@ function jb_scorecard_script_type_module($tag, $handle, $src) {
 }
 add_filter('script_loader_tag', 'jb_scorecard_script_type_module', 10, 3);
 
-function jb_scorecard_get_embedded_markup() {
+function jb_scorecard_get_embedded_markup($apk_url = '') {
     $index_file = JB_SCORECARD_DIR . 'web/index.html';
     if (!file_exists($index_file)) {
         return '<div class="jb-scorecard-scope"><p><strong>JB Résumé Scorecard:</strong> Missing bundled web/index.html.</p></div>';
     }
     $html = file_get_contents($index_file);
     if (false !== $html && preg_match('/<main\b[^>]*>(.*?)<\/main>/is', $html, $matches)) {
-        return '<div class="jb-scorecard-scope jb-scorecard-embed">' . $matches[1] . '</div>';
+        $inner = $matches[1];
+        if (!empty($apk_url)) {
+            $safe_url = esc_url($apk_url);
+            $inner = str_replace(
+                'https://jbcareersolutions.com/app/JB-Career-Solutions.apk',
+                $safe_url,
+                $inner
+            );
+        }
+        return '<div class="jb-scorecard-scope jb-scorecard-embed">' . $inner . '</div>';
     }
     return '<div class="jb-scorecard-scope jb-scorecard-embed"><p>Unable to mount scorecard markup.</p></div>';
 }
 
-function jb_scorecard_shortcode() {
+function jb_scorecard_shortcode($atts = array()) {
+    $atts = shortcode_atts(
+        array(
+            'apk_url' => '',
+        ),
+        $atts,
+        'jb_resume_scorecard'
+    );
+
     wp_enqueue_style('jb-scorecard-tokens');
     wp_enqueue_style('jb-scorecard-layout');
     wp_enqueue_style('jb-scorecard-components');
@@ -80,7 +97,7 @@ function jb_scorecard_shortcode() {
     wp_enqueue_style('jb-scorecard-responsive');
     wp_enqueue_script('jb-scorecard-app');
 
-    return jb_scorecard_get_embedded_markup();
+    return jb_scorecard_get_embedded_markup($atts['apk_url']);
 }
 add_shortcode('jb_resume_scorecard', 'jb_scorecard_shortcode');
 
@@ -97,6 +114,18 @@ add_action('rest_api_init', function () {
 });
 
 function jb_scorecard_handle_coach_handoff(WP_REST_Request $request) {
+    // Lightweight anti-spam throttle: max 5 handoff emails per IP per hour (zero DB tables)
+    $ip_raw   = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+    $rate_key = 'jb_sc_rate_' . md5($ip_raw);
+    $attempts = intval(get_transient($rate_key));
+    if ($attempts >= 5) {
+        return new WP_REST_Response(
+            array('ok' => false, 'error' => 'Too many submissions in one hour. Please try again shortly or email jermaine@jbcareersolutions.com directly.'),
+            429
+        );
+    }
+    set_transient($rate_key, $attempts + 1, HOUR_IN_SECONDS);
+
     $consent = $request->get_param('consent');
     if ('true' !== $consent && true !== $consent && '1' !== $consent) {
         return new WP_REST_Response(array('ok' => false, 'error' => 'Explicit user consent is required.'), 400);
