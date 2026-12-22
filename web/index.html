@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <!--
+    @file    web/index.html
+    @purpose SEO-friendly, WCAG AA accessible interactive shell for the
+             JB Career Solutions Free Canadian Résumé Scorecard.
+    @version 0.2.0
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Canadian Résumé Scorecard | JB Career Solutions</title>
+  <meta
+    name="description"
+    content="Get instant, recruiter-led feedback on your résumé right in your browser. Built for Canadian résumé standards with ATS, impact, grammar, and job-alignment checks—free, private, and with no email wall."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://jbcareersolutions.com/free-resume-scorecard/" />
+
+  <!-- Open Graph / Social Discovery -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:site_name" content="JB Career Solutions" />
+  <meta property="og:title" content="Free Canadian Résumé Scorecard | JB Career Solutions" />
+  <meta
+    property="og:description"
+    content="Recruiter-led résumé feedback built for professionals across Canada. Private browser-side scoring across ATS, presentation, Canadian English, achievements, and career positioning."
+  />
+  <meta property="og:url" content="https://jbcareersolutions.com/free-resume-scorecard/" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free Canadian Résumé Scorecard | JB Career Solutions" />
+  <meta
+    name="twitter:description"
+    content="Instant, transparent 100-point Canadian résumé scorecard—browser-private, no email required."
+  />
+
+  <!-- Structured Data for Search Engines -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "JB Career Solutions Free Canadian Résumé Scorecard",
+      "url": "https://jbcareersolutions.com/free-resume-scorecard/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "en-CA",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CAD"
+      },
+      "provider": {
+        "@type": "Organization",
+        "name": "JB Career Solutions",
+        "url": "https://jbcareersolutions.com",
+        "email": "jermaine@jbcareersolutions.com",
+        "telephone": "+1-866-944-8190",
+        "areaServed": "CA"
+      },
+      "description": "Browser-based deterministic résumé scorecard providing recruiter-led feedback across ATS compatibility, professional presentation, Canadian English writing quality, achievements and impact, career positioning, and optional job-posting alignment."
+    }
+  </script>
+
+  <!-- Scoped Design System Stylesheets -->
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <link rel="stylesheet" href="./styles/responsive.css" />
+</head>
+<body class="jb-scorecard-scope">
+  <a class="jb-skip-link" href="#jb-main-content">Skip to Résumé Scorecard</a>
+
+  <!-- ======================================================================
+       Site Header (Standalone Preview; WordPress plugin mounts main wrapper)
+       ====================================================================== -->
+  <header class="jb-header" role="banner">
+    <div class="jb-container jb-header__inner">
+      <a class="jb-brand" href="https://jbcareersolutions.com" aria-label="JB Career Solutions Home">
+        <span class="jb-brand__mark" aria-hidden="true">JB</span>
+        <span class="jb-brand__text">
+          <span class="jb-brand__name">JB Career Solutions</span>
+          <span class="jb-brand__tagline">Strategy Before Documents</span>
+        </span>
+      </a>
+
+      <nav class="jb-nav" aria-label="Primary">
+        <a class="jb-nav__link" href="https://jbcareersolutions.com/services/">Services &amp; Packages</a>
+        <a class="jb-nav__link" href="#jb-how-it-works">How It Works</a>
+        <a
+          class="jb-btn jb-btn--gold-outline jb-btn--sm"
+          href="https://jbcareersolutions.com/contact/"
+          data-jb-track="discovery_call"
+          data-jb-cta-location="header"
+        >
+          Free Discovery Call
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="jb-main-content" class="jb-main" tabindex="-1">
+    <!-- ====================================================================
+         Hero Banner
+         ==================================================================== -->
+    <section class="jb-hero" aria-labelledby="jb-hero-heading">
+      <div class="jb-container jb-hero__grid">
+        <div class="jb-hero__content">
+          <p class="jb-eyebrow">Recruiter-Led • Canadian Standards • 100% Browser Private</p>
+          <h1 id="jb-hero-heading" class="jb-hero__title">
+            Free Canadian Résumé Scorecard
+          </h1>
+          <p class="jb-hero__lead">
+            Upload your résumé for an immediate, transparent 100-point review built around how
+            Canadian recruiters and ATS systems actually read your document—no email required.
+          </p>
+
+          <ul class="jb-trust-list" aria-label="Key privacy and scoring guarantees">
+            <li>Runs directly in your browser — your file is never stored</li>
+            <li>Consistent, transparent scoring rules (zero AI guesswork)</li>
+            <li>Recognizes Canadian &amp; international credentials equally</li>
+          </ul>
+        </div>
+
+        <aside class="jb-hero__rubric-card" aria-label="100-Point Scoring Breakdown">
+          <p class="jb-card-kicker">What We Evaluate (100 Points)</p>
+          <ul class="jb-rubric-preview">
+            <li><span>ATS Compatibility</span><strong>20 pts</strong></li>
+            <li><span>Professional Presentation</span><strong>15 pts</strong></li>
+            <li><span>Canadian English &amp; Writing</span><strong>15 pts</strong></li>
+            <li><span>Achievements &amp; Impact</span><strong>25 pts</strong></li>
+            <li><span>Career Positioning</span><strong>25 pts</strong></li>
+          </ul>
+          <p class="jb-rubric-preview__note">
+            + Optional Job-Posting Alignment scored separately.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Interactive Assessment Form
+         ==================================================================== -->
+    <section class="jb-section" aria-labelledby="jb-upload-heading">
+      <div class="jb-container">
+        <form id="jb-scorecard-form" class="jb-panel jb-panel--elevated" novalidate>
+          <div class="jb-panel__header">
+            <span class="jb-step-badge">Step 1 of 2</span>
+            <h2 id="jb-upload-heading" class="jb-section-title">Upload Your Résumé</h2>
+            <p class="jb-section-subtitle">
+              Supports text-based <strong>PDF</strong> and <strong>Word (.docx)</strong> files.
+              Your document stays on your device during analysis.
+            </p>
+          </div>
+
+          <!-- Optional Career Stage Selector -->
+          <fieldset class="jb-fieldset">
+            <legend class="jb-label">
+              Career Stage or Objective <span class="jb-label__optional">(Optional — tailors expectations)</span>
+            </legend>
+            <p class="jb-field-hint" id="jb-stage-hint">
+              Choose the stage that best fits your next move so length, leadership, and transferable skills are judged fairly.
+            </p>
+            <div class="jb-stage-grid" role="radiogroup" aria-describedby="jb-stage-hint">
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="recent_graduate" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Recent Graduate</span>
+                  <span class="jb-stage-card__desc">0–3 yrs, co-ops &amp; projects</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="experienced_professional" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Experienced Professional</span>
+                  <span class="jb-stage-card__desc">Mid-career specialist (3–10+ yrs)</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="career_changer" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Career Changer</span>
+                  <span class="jb-stage-card__desc">Pivoting industries or roles</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="manager" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Manager</span>
+                  <span class="jb-stage-card__desc">Team, project, or ops lead</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="executive" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Executive</span>
+                  <span class="jb-stage-card__desc">Director, VP, or C-Suite</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="newcomer_canada" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Newcomer to Canada</span>
+                  <span class="jb-stage-card__desc">Aligning global experience</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- File Dropzone -->
+          <div class="jb-field-group">
+            <label class="jb-label" for="jb-resume-file">Résumé Document (PDF or DOCX)</label>
+            <div
+              id="jb-dropzone"
+              class="jb-dropzone"
+              role="region"
+              aria-label="Résumé file upload drop zone"
+            >
+              <input
+                id="jb-resume-file"
+                class="jb-dropzone__input"
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                aria-describedby="jb-dropzone-help"
+              />
+              <div class="jb-dropzone__visual" aria-hidden="true">
+                <span class="jb-dropzone__icon">↑</span>
+              </div>
+              <p class="jb-dropzone__title">
+                Drag and drop your résumé here, or <span class="jb-dropzone__browse">browse files</span>
+              </p>
+              <p id="jb-dropzone-help" class="jb-dropzone__hint">
+                PDF or Word (.docx) up to 5 MB • Processed privately in your browser
+              </p>
+              <p id="jb-file-selected" class="jb-file-pill" hidden aria-live="polite"></p>
+            </div>
+          </div>
+
+          <!-- Accessible Fallback: Paste Résumé Text (Helpful for Scanned PDFs) -->
+          <details id="jb-paste-fallback" class="jb-disclosure">
+            <summary class="jb-disclosure__summary">
+              Have a scanned PDF or prefer to paste résumé text?
+            </summary>
+            <div class="jb-disclosure__body">
+              <label class="jb-label" for="jb-resume-text">Paste Résumé Text</label>
+              <textarea
+                id="jb-resume-text"
+                class="jb-textarea"
+                rows="7"
+                placeholder="Paste your plain résumé text here if your file is image-based or if you want to test quick edits..."
+              ></textarea>
+            </div>
+          </details>
+
+          <!-- Optional Job Posting Alignment Input -->
+          <details id="jb-job-posting-drawer" class="jb-disclosure">
+            <summary class="jb-disclosure__summary">
+              Optional: Paste a target job posting for a separate Job-Alignment check
+            </summary>
+            <div class="jb-disclosure__body">
+              <label class="jb-label" for="jb-job-posting">
+                Target Job Posting <span class="jb-label__optional">(Scored separately from overall résumé quality)</span>
+              </label>
+              <p class="jb-field-hint">
+                We highlight skills and qualifications reflected in your résumé alongside terms not yet mentioned—without assuming you lack unlisted skills.
+              </p>
+              <textarea
+                id="jb-job-posting"
+                class="jb-textarea"
+                rows="6"
+                placeholder="Paste the job title, key responsibilities, and required qualifications from a Canadian job posting..."
+              ></textarea>
+            </div>
+          </details>
+
+          <!-- Live Status / Graceful Unreadable Document Alert -->
+          <div
+            id="jb-status-alert"
+            class="jb-alert"
+            role="alert"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <!-- Submit Controls -->
+          <div class="jb-form-actions">
+            <button id="jb-analyze-btn" type="submit" class="jb-btn jb-btn--primary jb-btn--lg">
+              Generate My Free Scorecard
+            </button>
+            <button id="jb-reset-btn" type="button" class="jb-btn jb-btn--ghost" hidden>
+              Clear Form
+            </button>
+            <p class="jb-privacy-micro">
+              No email required. Files stay in your browser and are never saved to any server.
+            </p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Results Dashboard (Revealed After Client-Side Analysis)
+         ==================================================================== -->
+    <section
+      id="jb-results-section"
+      class="jb-section jb-results"
+      aria-labelledby="jb-results-heading"
+      hidden
+    >
+      <div class="jb-container">
+        <!-- Guidance & Fairness Disclaimer -->
+        <div class="jb-disclaimer-bar" role="note">
+          <strong>Guidance, Not a Hiring Prediction:</strong>
+          <span id="jb-disclaimer-text">
+            This scorecard evaluates the clarity, structure, and positioning of your résumé document using transparent rules—not your personal potential or likelihood of being hired.
+          </span>
+        </div>
+
+        <!-- Score Overview Hero Card -->
+        <div class="jb-score-hero">
+          <div class="jb-score-hero__dial" aria-live="polite">
+            <div id="jb-score-ring" class="jb-score-ring" style="--jb-score-pct: 0%;">
+              <div class="jb-score-ring__inner">
+                <span id="jb-overall-score" class="jb-score-ring__value">--</span>
+                <span class="jb-score-ring__denom">/ 100</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="jb-score-hero__summary">
+            <p id="jb-stage-badge" class="jb-eyebrow jb-eyebrow--gold">Career Stage Context</p>
+            <h2 id="jb-results-heading" class="jb-score-hero__title">Your Résumé Assessment</h2>
+            <p id="jb-score-band-label" class="jb-band-pill"></p>
+            <p id="jb-score-band-summary" class="jb-score-hero__desc"></p>
+            <p id="jb-stage-context-note" class="jb-score-hero__note"></p>
+
+            <div class="jb-score-hero__actions">
+              <button
+                id="jb-download-pdf-btn"
+                type="button"
+                class="jb-btn jb-btn--gold"
+                data-jb-track="report_download"
+              >
+                Download Branded PDF Report
+              </button>
+              <button id="jb-rescan-btn" type="button" class="jb-btn jb-btn--dark-outline">
+                Scan Another Résumé
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Score Breakdown Grid -->
+        <div class="jb-results-block" aria-labelledby="jb-categories-heading">
+          <div class="jb-block-header">
+            <h3 id="jb-categories-heading" class="jb-block-title">Category Breakdown &amp; Point Transparency</h3>
+            <p class="jb-block-subtitle">
+              Expand any category to see what earned credit and exactly why any points were deducted.
+            </p>
+          </div>
+          <div id="jb-category-cards" class="jb-category-grid"></div>
+        </div>
+
+        <!-- Strengths & Canadian Standards Two-Column Summary -->
+        <div class="jb-two-col jb-results-block">
+          <article class="jb-card" aria-labelledby="jb-strengths-heading">
+            <h3 id="jb-strengths-heading" class="jb-card__title">What You Are Doing Well</h3>
+            <ul id="jb-strengths-list" class="jb-check-list jb-check-list--positive"></ul>
+          </article>
+
+          <article class="jb-card" aria-labelledby="jb-canadian-heading">
+            <h3 id="jb-canadian-heading" class="jb-card__title">Canadian Résumé Standards &amp; Credentials</h3>
+            <ul id="jb-canadian-list" class="jb-check-list jb-check-list--neutral"></ul>
+          </article>
+        </div>
+
+        <!-- Separate Job-Posting Alignment Panel (Shown Only If Posting Provided) -->
+        <div
+          id="jb-alignment-panel"
+          class="jb-panel jb-results-block"
+          aria-labelledby="jb-alignment-heading"
+          hidden
+        >
+          <div class="jb-alignment-header">
+            <div>
+              <p class="jb-card-kicker">Separate Assessment • Does Not Affect Your 100-Point Résumé Score</p>
+              <h3 id="jb-alignment-heading" class="jb-block-title">Job-Posting Alignment</h3>
+              <p id="jb-alignment-note" class="jb-block-subtitle">
+                Terms listed under "Not Yet Mentioned" simply did not appear in the document text—this does not assume you lack the skill.
+              </p>
+            </div>
+            <div class="jb-alignment-score-box">
+              <span id="jb-alignment-score" class="jb-alignment-score-box__val">--%</span>
+              <span class="jb-alignment-score-box__label">Keyword &amp; Theme Alignment</span>
+            </div>
+          </div>
+
+          <div class="jb-alignment-columns">
+            <div class="jb-alignment-bucket">
+              <h4 class="jb-alignment-bucket__title jb-alignment-bucket__title--match">Reflected in Your Résumé</h4>
+              <div id="jb-align-matched" class="jb-chip-group"></div>
+            </div>
+            <div class="jb-alignment-bucket">
+              <h4 class="jb-alignment-bucket__title jb-alignment-bucket__title--partial">Partially Reflected</h4>
+              <div id="jb-align-partial" class="jb-chip-group"></div>
+            </div>
+            <div class="jb-alignment-bucket">
+              <h4 class="jb-alignment-bucket__title jb-alignment-bucket__title--gap">Not Yet Mentioned in Document</h4>
+              <div id="jb-align-missing" class="jb-chip-group"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 3 Priority Improvements & Honest Before/After Examples -->
+        <div class="jb-results-block" aria-labelledby="jb-priorities-heading">
+          <div class="jb-block-header">
+            <h3 id="jb-priorities-heading" class="jb-block-title">Top 3 Priority Improvements</h3>
+            <p class="jb-block-subtitle">
+              Practical before-and-after rewrite patterns using neutral placeholders so you never invent experience or qualifications.
+            </p>
+          </div>
+          <div id="jb-priority-cards" class="jb-priority-grid"></div>
+        </div>
+
+        <!-- ================================================================
+             Post-Feedback Next Steps (Strictly After Complete Feedback)
+             ================================================================ -->
+        <section
+          id="jb-recommendations-panel"
+          class="jb-cta-panel"
+          aria-labelledby="jb-next-steps-heading"
+        >
+          <div class="jb-cta-panel__intro">
+            <p class="jb-eyebrow jb-eyebrow--gold">Optional Next Steps • Zero Pressure</p>
+            <h3 id="jb-next-steps-heading" class="jb-cta-panel__title">
+              Want a Recruiter’s Eye on Your Next Move?
+            </h3>
+            <p id="jb-recommendation-rationale" class="jb-cta-panel__lead">
+              Based on your scorecard findings and selected career focus, here are the most relevant options from JB Career Solutions.
+            </p>
+          </div>
+
+          <div id="jb-service-recommendations" class="jb-rec-grid"></div>
+
+          <div class="jb-cta-panel__footer">
+            <a
+              class="jb-btn jb-btn--gold jb-btn--lg"
+              href="https://jbcareersolutions.com/contact/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-jb-track="discovery_call"
+              data-jb-cta-location="results_footer"
+            >
+              Book a Free 30-Minute Discovery Call
+            </a>
+            <div class="jb-direct-contact">
+              <span>Prefer to reach out directly?</span>
+              <a href="tel:+18669448190">1-866-944-8190</a>
+              <span aria-hidden="true">•</span>
+              <a href="mailto:jermaine@jbcareersolutions.com">jermaine@jbcareersolutions.com</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Transparent Methodology & FAQ (SEO + User Trust)
+         ==================================================================== -->
+    <section id="jb-how-it-works" class="jb-section jb-section--subtle" aria-labelledby="jb-methodology-heading">
+      <div class="jb-container">
+        <div class="jb-block-header jb-block-header--center">
+          <p class="jb-eyebrow">Transparent Methodology</p>
+          <h2 id="jb-methodology-heading" class="jb-section-title">How Your Score Is Calculated</h2>
+          <p class="jb-section-subtitle">
+            Every score follows clear, consistent Canadian recruiting checks—never hidden black-box guesswork.
+          </p>
+        </div>
+
+        <div class="jb-method-grid">
+          <article class="jb-card">
+            <h3 class="jb-card__title">Fair to Real Careers</h3>
+            <p class="jb-card__body">
+              Employment gaps, international experience, and non-quantifiable achievements are never automatically penalized. We look for clarity, scope, ownership, and Canadian readability.
+            </p>
+          </article>
+
+          <article class="jb-card">
+            <h3 class="jb-card__title">Privacy by Architecture</h3>
+            <p class="jb-card__body">
+              PDF and Word files are read directly inside your browser memory. Nothing is saved to a database, and anonymous website analytics never receive your résumé text or personal details.
+            </p>
+          </article>
+
+          <article class="jb-card">
+            <h3 class="jb-card__title">Built by a Canadian Recruiter</h3>
+            <p class="jb-card__body">
+              Designed around JB Career Solutions’ <em>Strategy Before Documents</em> approach to help professionals across Canada stand out with clarity and confidence.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="jb-footer" role="contentinfo">
+    <div class="jb-container jb-footer__inner">
+      <div>
+        <p class="jb-footer__brand">JB Career Solutions — Virtual Career Support Across Canada</p>
+        <p class="jb-footer__meta">
+          Proudly rated 5.0 on Google •
+          <a href="https://jbcareersolutions.com/privacy-policy/">Privacy Policy</a> •
+          <a href="https://jbcareersolutions.com/services/">Services &amp; Packages</a>
+        </p>
+      </div>
+      <p class="jb-footer__contact">
+        <a href="tel:+18669448190">1-866-944-8190</a> |
+        <a href="mailto:jermaine@jbcareersolutions.com">jermaine@jbcareersolutions.com</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Hydrated in Drop 3 & Drop 4 -->
+  <script type="module" src="./scripts/app.js"></script>
+</body>
+</html>
