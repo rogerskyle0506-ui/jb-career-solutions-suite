@@ -2,7 +2,7 @@
  * @file    web/scripts/pdf-report.js
  * @purpose Generates a branded Black, Gold & Cream downloadable PDF report
  *          100% inside the user's browser (zero server upload, zero cost).
- * @version 1.2.0 (Matched to Live Site Palette)
+ * @version 1.3.0 (Offline Retry Recovery Fix)
  */
 
 const JSPDF_ESM_URL = "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm";
@@ -10,7 +10,12 @@ let jspdfPromise = null;
 
 async function loadJsPdf() {
   if (!jspdfPromise) {
-    jspdfPromise = import(JSPDF_ESM_URL).then((mod) => mod.jsPDF || mod.default?.jsPDF || mod.default);
+    jspdfPromise = import(JSPDF_ESM_URL)
+      .then((mod) => mod.jsPDF || mod.default?.jsPDF || mod.default)
+      .catch((err) => {
+        jspdfPromise = null; // Allow clean retry once back online
+        throw err;
+      });
   }
   return jspdfPromise;
 }
