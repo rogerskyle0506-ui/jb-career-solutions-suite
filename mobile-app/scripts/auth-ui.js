@@ -2,7 +2,7 @@
  * @file    mobile-app/scripts/auth-ui.js
  * @purpose Wires the encrypted Profile & Vault tab and Jermaine's private
  *          Admin Audit Console inside mobile-app/app-shell.html.
- * @version 1.1.0 (Offline Bundled Notifications for Users & Admin)
+ * @version 1.2.0 (Safe Deferred Blob URL Revoke)
  *
  * Security notes:
  * - Client-side AES-256-GCM encryption runs via Web Crypto API (HTTPS / Capacitor).
@@ -396,7 +396,7 @@ export function initAuthUi() {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setStatusBanner(
       els.auditStatus,
       "Exported " + entries.length + " zero-PII audit log entries as JSON.",
