@@ -1,13 +1,3 @@
-Gemini
-AgentNew
-New chat
-Library
-Images
-Scheduled
-Customize
-Kyle Rogers
-Pro
-verify-engine
 /**
  * @file    tests/rubric/verify-engine.mjs
  * @purpose Deterministic verification suite for the JB Career Solutions
