@@ -2,7 +2,7 @@
 # @purpose Validates rubric JSON integrity and publishes the static GitHub Pages
 #          preview bundle combining web/, core/, assets/, and the static
 #          app/update-manifest.json dev fallback with zero API waste.
-# @version 0.4.0 (Anti-Recursion Scorecard Verification)
+# @version 0.5.0 (Single Artifact Upload + Safe Pages Deploy)
 
 name: Validate & Deploy Web Preview
 
@@ -26,8 +26,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: "pages-jb-scorecard"
+  cancel-in-progress: true
 
 jobs:
   validate-and-deploy:
@@ -98,6 +98,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          retention-days: 1
 
       - name: Deploy to GitHub Pages
         id: deployment
