@@ -1,63 +1,33 @@
 # JB Career Solutions Suite
 
-> **Strategy Before Documents.** — Modular, privacy-first web scorecard, WordPress plugin, and future mobile app suite for [JB Career Solutions](https://jbcareersolutions.com).
+> **Strategy Before Documents.** — Privacy-first web résumé scorecard, WordPress plugin, standalone offline-ready Android app, encrypted vault backend, and split-screen recruiter command center for [JB Career Solutions](https://jbcareersolutions.com).
 
 **Maintained by:** Rabbit Productions  
 **Client Brand:** JB Career Solutions (Canada)  
-**Current Release:** `1.0.0` (Phase 1 — Website Free Canadian Résumé Scorecard Complete)
+**Release:** `1.3.0` (Phases 1–4 Complete)
 
 ---
 
-## What Is Live in Phase 1
+## Suite Modules
 
-1. **Free Canadian Résumé Scorecard (`web/` + `core/`):**
-   * **100% Browser-Private:** Reads PDF and Word (`.docx`) files directly in browser memory—no server storage, no email wall, and zero paid AI APIs.
-   * **6 Career-Stage Contexts:** Recent Graduate, Experienced Professional, Career Changer, Manager, Executive, and Newcomer to Canada.
-   * **Transparent 100-Point Recruiter Rubric:** ATS Compatibility (20), Professional Presentation (15), Canadian English & Writing Quality (15), Achievements & Impact (25), and Career Positioning (25).
-   * **Fairness Guardrails:** Never automatically penalizes employment gaps, international experience/credentials, or non-quantifiable achievements when clear scope is shown.
-   * **Separate Job-Posting Alignment:** Compares a pasted job posting into *Reflected*, *Partially Reflected*, and *Not Yet Mentioned* without altering the 100-point résumé quality score or assuming missing skills.
-   * **Branded Black, Gold & Cream PDF Export:** Generated directly in the browser with Top 3 Priority Improvements and non-invented before/after rewrite patterns.
-   * **Value-First Service Routing & Zero-PII Analytics:** Full feedback appears before JB Career Solutions package/coaching recommendations, with anonymous GA4/MonsterInsights event tracking.
-2. **WordPress Plugin (`wordpress/jb-resume-scorecard/`):**
-   * Drop-in `[jb_resume_scorecard]` shortcode built automatically into `jb-resume-scorecard.zip` via GitHub Actions.
-
----
-
-## Repository Structure
-
-```text
-jb-career-solutions-suite/
-├── .github/
-│   └── workflows/
-│       ├── deploy-web-preview.yml   # Validates 100-pt rubric & deploys GitHub Pages preview
-│       └── build-wp-plugin.yml      # Packages ready-to-upload jb-resume-scorecard.zip
-├── core/
-│   ├── config/
-│   │   ├── brand.config.js          # Brand, packages, contact, SEO & zero-PII analytics config
-│   │   └── rubric.config.json       # Editable 100-pt rubric, career stages & fairness guardrails
-│   ├── dictionaries/
-│   │   ├── canadian-english.json    # Canadian spelling, privacy flags & credential recognition
-│   │   └── recruiting-lexicon.json  # Action verbs, duty openers, filler & qualitative impact
-│   ├── parsers/
-│   │   └── document-parser.js       # Browser-side PDF & DOCX parser with scanned-PDF fallback
-│   └── engine/
-│       ├── score-resume.js          # Deterministic 100-pt scoring engine
-│       └── alignment/
-│           └── job-alignment.js     # Separate job-posting alignment matcher
-├── web/
-│   ├── index.html                   # SEO-ready, WCAG AA accessible Scorecard interface
-│   ├── styles/                      # Scoped tokens, layout, components & responsive CSS
-│   └── scripts/                     # app.js controller & pdf-report.js branded PDF exporter
-├── wordpress/
-│   └── jb-resume-scorecard/
-│       └── jb-resume-scorecard.php  # Lightweight [jb_resume_scorecard] WordPress plugin
-├── docs/
-│   └── DEPLOYMENT.md                # Installation, self-editing & analytics verification guide
-└── README.md
-```
+1. **Phase 1 — Website Free Canadian Résumé Scorecard & WordPress Plugin (`web/`, `core/`, `wordpress/`):**
+   * 100% browser-private PDF/DOCX parsing and deterministic 100-point Canadian recruiting rubric across 6 career stages (zero paid AI APIs).
+   * Separate Job-Posting Alignment matcher, branded black/gold/cream PDF report export, opt-in 25-category Coach Intelligence Brief email handoff, and `[jb_resume_scorecard]` WordPress plugin zip.
+2. **Phase 2 — Standalone Offline-Ready Android App (`mobile-app/`):**
+   * Native 6-tab navigation (`Home`, `Score`, `Pages`, `Blog`, `Book`, `Profile`), in-app indexed WordPress sections & FAQs, pagination, unified Back-history + Android hardware Back support, offline local caching with auto-refresh, and self-hosted APK updater (`update-manifest.json` + GitHub Pages static fallback).
+   * Compiles in GitHub Actions against modern Android **SDK 34** with legacy **minSdk 22** (Android 5.1+) support and emits a verified SHA-256 checksum.
+3. **Phase 3 — Encrypted Vault, Audit Logging & Self-Hosted Backend (`mobile-app/security/`, `server/`):**
+   * Client-side **AES-256-GCM** profile vault (`PBKDF2-SHA256`), tamper-evident SHA-256 hash-chained audit logging, and a self-hosted Python **FastAPI + PostgreSQL** backend (`server/`) with Argon2id auth, rotating refresh tokens, server-side RBAC, and append-only audit logs.
+4. **Phase 4 — Split-Screen Coach Command Center (`mobile-app/admin/`):**
+   * Side-by-side PDF/DOCX/TXT résumé reference pane, filterable 25-category Coach Intelligence Brief (with JSON export), and searchable audit log integrity inspector linked directly from the Admin Console.
 
 ---
 
-## Phase 2 Roadmap (Parked Until Website Testing Is Complete)
+## Automated GitHub Actions Workflows
 
-* Standalone **JB Career Solutions** Android app (`com.jbcareersolutions.app`) with native in-app tabs, self-hosted APK updater (with static GitHub fallback), and optional encrypted client vault & audit logging.
+| Workflow | Purpose |
+|---|---|
+| `Validate & Deploy Web Preview` | Checks 100-point rubric math and deploys the live preview + static `update-manifest.json` to GitHub Pages. |
+| `Verify Scorecard Engine` | Runs deterministic Canadian scoring & fairness unit tests (`tests/rubric/verify-engine.mjs`). |
+| `Build WordPress Plugin Zip` | Packages `jb-resume-scorecard.zip` ready to upload into `jbcareersolutions.com`. |
+| `Build JB Career Solutions Android APK` | Compiles `app-debug.apk` and generates its `SHA-256` checksum artifact. |
