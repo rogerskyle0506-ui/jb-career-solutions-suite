@@ -1,0 +1,45 @@
+# @file    .github/workflows/build-wp-plugin.yml
+# @purpose Packages wordpress/jb-resume-scorecard/, web/, and core/ into a
+#          ready-to-install jb-resume-scorecard.zip WordPress plugin artifact.
+# @version 1.0.0
+
+name: Build WordPress Plugin Zip
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "wordpress/**"
+      - "web/**"
+      - "core/**"
+      - ".github/workflows/build-wp-plugin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-wordpress-plugin:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Assemble jb-resume-scorecard plugin bundle
+        run: |
+          rm -rf dist jb-resume-scorecard.zip
+          mkdir -p dist/jb-resume-scorecard/web dist/jb-resume-scorecard/core
+          cp wordpress/jb-resume-scorecard/jb-resume-scorecard.php dist/jb-resume-scorecard/
+          cp -R web/. dist/jb-resume-scorecard/web/
+          cp -R core/. dist/jb-resume-scorecard/core/
+          cd dist
+          zip -r ../jb-resume-scorecard.zip jb-resume-scorecard
+
+      - name: Upload WordPress plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jb-resume-scorecard-wordpress-plugin
+          path: jb-resume-scorecard.zip
+          retention-days: 30
