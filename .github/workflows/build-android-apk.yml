@@ -1,9 +1,10 @@
 # @file    .github/workflows/build-android-apk.yml
 # @purpose Compiles the standalone JB Career Solutions Android APK
 #          (com.jbcareersolutions.app) automatically in GitHub Actions using
-#          Capacitor 6 — includes encrypted vault/audit modules, modern
-#          targetSdk 34, legacy minSdk 22 (Android 5.1+), and APK SHA-256.
-# @version 1.3.0 (Live Theme + Python Buttons)
+#          Capacitor 6 — includes Python-generated sharp buttons, custom JB
+#          launcher icons & splash screens, modern targetSdk 34, legacy
+#          minSdk 22 (Android 5.1+), and verified SHA-256 checksum.
+# @version 1.4.0 (Release Polish & Custom Branding)
 
 name: Build JB Career Solutions Android APK
 
@@ -17,6 +18,7 @@ on:
       - "core/**"
       - "assets/**"
       - "scripts/build_buttons.py"
+      - "scripts/build_android_icons.py"
       - ".github/workflows/build-android-apk.yml"
   workflow_dispatch:
 
@@ -64,7 +66,7 @@ jobs:
           sed -i 's|src="./index.html"|src="./scorecard.html"|g' build-app/www/app-shell.html
           mv build-app/www/app-shell.html build-app/www/index.html
 
-      - name: Initialize Capacitor Android project (Modern Target + Legacy minSdk) & compile APK
+      - name: Initialize Capacitor Android project (Modern Target 34 + Legacy minSdk 22)
         working-directory: build-app
         run: |
           npm init -y
@@ -82,26 +84,39 @@ jobs:
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 22/g' android/variables.gradle
           sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 34/g' android/variables.gradle
           sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 34/g' android/variables.gradle
+
+      - name: Apply custom JB Career Solutions launcher icons & splash screens
+        if: hashFiles('scripts/build_android_icons.py') != ''
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/build_android_icons.py
+
+      - name: Sync Capacitor & compile JB-Career-Solutions.apk
+        working-directory: build-app
+        run: |
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          mkdir -p ../release
+          cp app/build/outputs/apk/debug/app-debug.apk ../release/JB-Career-Solutions.apk
 
       - name: Generate SHA-256 checksum for update-manifest.json
         run: |
-          APK_PATH="build-app/android/app/build/outputs/apk/debug/app-debug.apk"
+          APK_PATH="build-app/release/JB-Career-Solutions.apk"
           sha256sum "$APK_PATH" > "${APK_PATH}.sha256"
           HASH="$(cut -d ' ' -f 1 "${APK_PATH}.sha256")"
           echo "### JB Career Solutions APK Build Checksum" >> "$GITHUB_STEP_SUMMARY"
           echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          echo "File:    JB-Career-Solutions.apk" >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-256: $HASH" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Android APK & SHA-256 checksum artifacts
+      - name: Upload branded Android APK & SHA-256 checksum artifacts
         uses: actions/upload-artifact@v4
         with:
           name: JB-Career-Solutions-Android-APK
           path: |
-            build-app/android/app/build/outputs/apk/debug/app-debug.apk
-            build-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+            build-app/release/JB-Career-Solutions.apk
+            build-app/release/JB-Career-Solutions.apk.sha256
           retention-days: 30
