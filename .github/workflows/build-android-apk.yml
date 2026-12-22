@@ -44,7 +44,7 @@ jobs:
       - name: Assemble Capacitor web bundle (app-shell + Scorecard + core + security + assets)
         run: |
           rm -rf build-app
-          mkdir -p build-app/www/core build-app/www/assets build-app/www/sync build-app/www/updater build-app/www/security build-app/www/scripts
+          mkdir -p build-app/www/core build-app/www/assets build-app/www/sync build-app/www/updater build-app/www/security build-app/www/scripts build-app/www/admin
           cp -R web/. build-app/www/
           cp -R core/. build-app/www/core/
           if [ -d "assets" ]; then cp -R assets/. build-app/www/assets/; fi
@@ -53,6 +53,7 @@ jobs:
           cp mobile-app/updater/apk-updater.js build-app/www/updater/
           if [ -d "mobile-app/security" ]; then cp -R mobile-app/security/. build-app/www/security/; fi
           if [ -d "mobile-app/scripts" ]; then cp -R mobile-app/scripts/. build-app/www/scripts/; fi
+          if [ -d "mobile-app/admin" ]; then cp -R mobile-app/admin/. build-app/www/admin/; fi
           # Keep Scorecard accessible inside the Scorecard tab while launching app-shell.html
           mv build-app/www/index.html build-app/www/scorecard.html
           sed -i 's|src="./index.html"|src="./scorecard.html"|g' build-app/www/app-shell.html
