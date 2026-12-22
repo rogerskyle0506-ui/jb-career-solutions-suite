@@ -1,8 +1,8 @@
 /**
  * @file    web/styles/layout.css
- * @purpose Seamless dark executive layout, ambient gold lighting, container
- *          rhythm, and responsive grids for JB Career Solutions.
- * @version 0.3.0
+ * @purpose Crisp light-luxury layout matching jbcareersolutions.com live theme
+ *          (white header & hero, warm #F9F9F7 section canvas, #171717 footer).
+ * @version 1.2.0
  */
 
 .jb-scorecard-scope,
@@ -15,9 +15,6 @@
 body.jb-scorecard-scope {
   margin: 0;
   background-color: var(--jb-bg-page);
-  background-image:
-    radial-gradient(circle at 18% 0%, rgba(200, 162, 74, 0.08), transparent 42%),
-    radial-gradient(circle at 88% 24%, rgba(200, 162, 74, 0.06), transparent 40%);
   color: var(--jb-text-primary);
   font-family: var(--jb-font-body);
   font-size: var(--jb-text-base);
@@ -42,7 +39,6 @@ body.jb-scorecard-scope {
   box-shadow: var(--jb-focus-ring);
 }
 
-/* Skip Link for Keyboard & Screen Reader Users */
 .jb-skip-link {
   position: absolute;
   top: -100px;
@@ -50,7 +46,7 @@ body.jb-scorecard-scope {
   z-index: var(--jb-z-modal);
   padding: var(--jb-space-3) var(--jb-space-5);
   background: var(--jb-obsidian);
-  color: var(--jb-gold-bright);
+  color: var(--jb-ivory);
   border: 1px solid var(--jb-gold);
   border-radius: var(--jb-radius-sm);
   font-weight: 600;
@@ -61,7 +57,6 @@ body.jb-scorecard-scope {
   top: var(--jb-space-4);
 }
 
-/* Container & Section Rhythm */
 .jb-container {
   width: 100%;
   max-width: var(--jb-container-max);
@@ -71,22 +66,23 @@ body.jb-scorecard-scope {
 
 .jb-section {
   padding-block: var(--jb-space-10);
+  background-color: var(--jb-bg-page);
 }
 
 .jb-section--subtle {
-  background: linear-gradient(180deg, var(--jb-charcoal) 0%, var(--jb-obsidian) 100%);
-  border-top: 1px solid var(--jb-gold-border);
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--jb-border-light);
 }
 
-/* Header */
+/* Crisp White Header Matching jbcareersolutions.com */
 .jb-header {
   position: sticky;
   top: 0;
   z-index: var(--jb-z-sticky);
-  background-color: rgba(10, 10, 12, 0.94);
-  backdrop-filter: blur(10px);
-  color: var(--jb-text-on-dark);
-  border-bottom: 1px solid var(--jb-gold-border);
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  color: var(--jb-text-primary);
+  border-bottom: 1px solid var(--jb-border-light);
 }
 
 .jb-header__inner {
@@ -95,7 +91,7 @@ body.jb-scorecard-scope {
   justify-content: space-between;
   gap: var(--jb-space-4);
   min-height: 74px;
-  padding-block: var(--jb-space-3);
+  padding-block: var(--jb-space-2);
 }
 
 .jb-brand {
@@ -108,38 +104,33 @@ body.jb-scorecard-scope {
 .jb-brand__mark {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--jb-radius-sm);
-  background: linear-gradient(145deg, var(--jb-gold-bright), var(--jb-gold));
-  color: var(--jb-text-on-gold);
+  background: #FFFFFF;
+  color: var(--jb-text-primary);
   font-family: var(--jb-font-display);
   font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 14px rgba(200, 162, 74, 0.25);
 }
 
-
+/* Native crisp black-on-white JB monogram (matches live WordPress header) */
 .jb-brand__mark--logo {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   padding: 0;
-  background: var(--jb-obsidian);
-  border: 1px solid var(--jb-gold);
+  background: #FFFFFF;
+  border: 1px solid var(--jb-border-light);
   border-radius: var(--jb-radius-sm);
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(200, 162, 74, 0.22);
 }
 
 .jb-brand__mark--logo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(2.35);
+  transform: scale(2.15);
   transform-origin: 50% 42%;
-  filter: invert(1) sepia(0.55) saturate(2.1) hue-rotate(8deg) brightness(1.02) contrast(1.15);
-  mix-blend-mode: lighten;
 }
 
 .jb-brand__text {
@@ -149,17 +140,18 @@ body.jb-scorecard-scope {
 
 .jb-brand__name {
   font-family: var(--jb-font-display);
-  font-size: 1.28rem;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--jb-cream);
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--jb-text-primary);
 }
 
 .jb-brand__tagline {
-  font-size: var(--jb-text-xs);
+  font-size: 0.7rem;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--jb-gold-bright);
+  color: var(--jb-gold-deep);
 }
 
 .jb-nav {
@@ -170,24 +162,22 @@ body.jb-scorecard-scope {
 
 .jb-nav__link {
   font-size: var(--jb-text-sm);
-  font-weight: 500;
-  color: var(--jb-champagne);
+  font-weight: 600;
+  color: var(--jb-text-secondary);
   text-decoration: none;
   transition: color var(--jb-duration-fast) var(--jb-ease);
 }
 
 .jb-nav__link:hover {
-  color: var(--jb-gold-bright);
+  color: var(--jb-gold-deep);
 }
 
-/* Hero Section — Flows Smoothly Into Upload Panel */
+/* Clean White Hero Banner */
 .jb-hero {
-  background:
-    radial-gradient(circle at top right, rgba(200, 162, 74, 0.16), transparent 52%),
-    linear-gradient(180deg, var(--jb-obsidian) 0%, var(--jb-charcoal) 100%);
-  color: var(--jb-cream);
-  padding-block: var(--jb-space-12) var(--jb-space-10);
-  border-bottom: 1px solid var(--jb-gold-border);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F9F9F7 100%);
+  color: var(--jb-text-primary);
+  padding-block: var(--jb-space-10) var(--jb-space-10);
+  border-bottom: 1px solid var(--jb-border-light);
 }
 
 .jb-hero__grid {
@@ -201,16 +191,17 @@ body.jb-scorecard-scope {
   margin: var(--jb-space-2) 0 var(--jb-space-4);
   font-family: var(--jb-font-display);
   font-size: var(--jb-text-3xl);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: var(--jb-leading-tight);
-  color: var(--jb-cream);
+  color: var(--jb-text-primary);
 }
 
 .jb-hero__lead {
   margin: 0 0 var(--jb-space-5);
   max-width: var(--jb-measure-prose);
   font-size: var(--jb-text-lg);
-  color: var(--jb-champagne);
+  color: var(--jb-text-secondary);
 }
 
 /* Multi-Column Grids */
@@ -226,13 +217,11 @@ body.jb-scorecard-scope {
   gap: var(--jb-space-8);
   align-items: center;
   padding: var(--jb-space-8);
-  background:
-    radial-gradient(circle at top right, rgba(200, 162, 74, 0.14), transparent 50%),
-    linear-gradient(145deg, var(--jb-surface-1), var(--jb-charcoal));
-  color: var(--jb-cream);
+  background: #FFFFFF;
+  color: var(--jb-text-primary);
   border-radius: var(--jb-radius-lg);
-  border: 1px solid var(--jb-gold-border);
-  box-shadow: var(--jb-shadow-lg);
+  border: 1px solid var(--jb-border-light);
+  box-shadow: var(--jb-shadow-md);
 }
 
 .jb-results-block {
@@ -277,11 +266,11 @@ body.jb-scorecard-scope {
   gap: var(--jb-space-5);
 }
 
-/* Footer */
+/* Dark Matte Obsidian Footer (#171717) Matching Live Site */
 .jb-footer {
   background-color: var(--jb-obsidian);
-  color: var(--jb-muted-cream);
-  border-top: 1px solid var(--jb-gold-border);
+  color: var(--jb-text-on-dark-muted);
+  border-top: 3px solid var(--jb-gold);
   padding-block: var(--jb-space-6);
   font-size: var(--jb-text-sm);
 }
@@ -296,8 +285,8 @@ body.jb-scorecard-scope {
 
 .jb-footer__brand {
   margin: 0 0 var(--jb-space-1);
-  color: var(--jb-cream);
-  font-weight: 600;
+  color: #FFFFFF;
+  font-weight: 700;
 }
 
 .jb-footer__meta,
@@ -306,17 +295,17 @@ body.jb-scorecard-scope {
 }
 
 .jb-footer a {
-  color: var(--jb-gold-bright);
+  color: var(--jb-gold-soft);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-/* Clean Print Fallback */
 @media print {
   .jb-header,
   .jb-footer,
   #jb-scorecard-form,
   #jb-how-it-works,
+  #jb-app-download,
   .jb-score-hero__actions {
     display: none !important;
   }
