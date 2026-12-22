@@ -8,7 +8,7 @@
              Python-generated sharp gold-flash buttons, offline cache,
              indexed WordPress navigation, Back-history, encrypted vault,
              and Jermaine's Admin Console.
-    @version 1.8.0 (Fixed Scorecard Iframe Recursion + Clean Embedded Scorecard)
+    @version 1.9.0 (Deep Audit: Lazy Iframe, In-App Internal Links, Bounded History & Leak Fixes)
   -->
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -430,7 +430,7 @@
     <iframe
       id="jb-scorecard-iframe"
       title="JB Career Solutions Free Résumé Scorecard"
-      src="./scorecard.html?embed=app"
+      data-src="./scorecard.html?embed=app"
       class="jb-scorecard-frame"
     ></iframe>
   </section>
@@ -878,6 +878,12 @@
         }
         var targetView = document.getElementById(entry.tabId);
         if (targetView) targetView.classList.add("is-active");
+        if (entry.tabId === "tab-scorecard") {
+          var scFrame = document.getElementById("jb-scorecard-iframe");
+          if (scFrame && !scFrame.getAttribute("src")) {
+            scFrame.setAttribute("src", scFrame.getAttribute("data-src") || "./scorecard.html?embed=app");
+          }
+        }
 
         var navBtns = document.querySelectorAll(".jb-bottom-nav__btn");
         for (var j = 0; j < navBtns.length; j += 1) {
@@ -929,6 +935,9 @@
         window.scrollTo(0, 0);
       }
 
+      var MAX_HISTORY = 60;
+      var browserHistoryDepth = 0;
+
       function navigateTo(entry, opts) {
         var pushBrowserHistory = !opts || opts.pushBrowserHistory !== false;
         var current = historyStack[historyStack.length - 1];
@@ -937,9 +946,13 @@
           return;
         }
         historyStack.push(entry);
+        if (historyStack.length > MAX_HISTORY) {
+          historyStack.splice(1, historyStack.length - MAX_HISTORY);
+        }
         if (pushBrowserHistory && window.history && typeof window.history.pushState === "function") {
           try {
             window.history.pushState({ idx: historyStack.length - 1 }, "");
+            browserHistoryDepth += 1;
           } catch (e) {}
         }
         applyEntry(entry);
@@ -948,18 +961,31 @@
         } catch (e) {}
       }
 
-      function goBack() {
+      function popHistoryEntry() {
         if (historyStack.length <= 1) return;
         historyStack.pop();
         applyEntry(historyStack[historyStack.length - 1]);
+      }
+
+      function goBack() {
+        if (historyStack.length <= 1) return;
+        if (browserHistoryDepth > 0 && window.history && typeof window.history.back === "function") {
+          browserHistoryDepth -= 1;
+          window.history.back();
+          return;
+        }
+        popHistoryEntry();
       }
 
       if (globalBackBtn) {
         globalBackBtn.addEventListener("click", goBack);
       }
       window.addEventListener("popstate", function () {
+        if (browserHistoryDepth > 0) {
+          browserHistoryDepth -= 1;
+        }
         if (historyStack.length > 1) {
-          goBack();
+          popHistoryEntry();
         }
       });
 
@@ -1090,7 +1116,57 @@
           });
       }
 
-      // Wire tab buttons & in-page CTA buttons immediately (zero external dependencies)
+      function openInternalHrefInApp(rawHref) {
+        var path = String(rawHref || "")
+          .replace(/^https?:\/\/[^/]+/i, "")
+          .replace(/[?#].*$/, "")
+          .replace(/^\/+|\/+$/g, "")
+          .toLowerCase();
+
+        if (!path || path === "home") {
+          navigateTo({ tabId: "tab-home", detail: null, kicker: "", page: 1 });
+          return;
+        }
+        if (path.indexOf("scorecard") !== -1) {
+          navigateTo({ tabId: "tab-scorecard", detail: null, kicker: "", page: 1 });
+          return;
+        }
+        if (path.indexOf("contact") !== -1) {
+          navigateTo({ tabId: "tab-contact", detail: null, kicker: "", page: 1 });
+          return;
+        }
+        if (path === "blog" || path.indexOf("career-corner") !== -1) {
+          navigateTo({ tabId: "tab-blog", detail: null, kicker: "", page: 1 });
+          return;
+        }
+
+        var slugPart = path.split("/").pop();
+        var sections = appData.sections || [];
+        for (var i = 0; i < sections.length; i += 1) {
+          var sec = sections[i];
+          if (String(sec.slug || "").toLowerCase() === slugPart) {
+            navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 });
+            return;
+          }
+          var kids = sec.children || [];
+          for (var k = 0; k < kids.length; k += 1) {
+            if (String(kids[k].slug || "").toLowerCase() === slugPart) {
+              navigateTo({ tabId: "tab-sections", detail: kids[k], kicker: sec.title, page: 1 });
+              return;
+            }
+          }
+        }
+        var posts = appData.posts || [];
+        for (var p = 0; p < posts.length; p += 1) {
+          if (String(posts[p].slug || "").toLowerCase() === slugPart) {
+            navigateTo({ tabId: "tab-sections", detail: posts[p], kicker: "Career Corner", page: 1 });
+            return;
+          }
+        }
+        navigateTo({ tabId: "tab-sections", detail: null, kicker: "", page: 1 });
+      }
+
+      // Wire tab buttons & in-app WordPress internal links immediately
       document.addEventListener("click", function (e) {
         var btn = e.target && e.target.closest ? e.target.closest("[data-switch-tab]") : null;
         if (btn) {
@@ -1098,18 +1174,28 @@
           if (tabId) {
             navigateTo({ tabId: tabId, detail: null, kicker: "", page: 1 });
           }
+          return;
+        }
+        var internalLink = e.target && e.target.closest ? e.target.closest("a[data-jb-internal-href]") : null;
+        if (internalLink) {
+          e.preventDefault();
+          openInternalHrefInApp(internalLink.getAttribute("data-jb-internal-href"));
         }
       });
 
-      // Built-in gold-flash tap feedback (works even if button-effects.js isn't loaded)
+      // Built-in gold-flash tap feedback with per-button timer cleanup (no timer pile-up)
       document.addEventListener("pointerdown", function (e) {
         var btn = e.target && e.target.closest ? e.target.closest(".jb-btn") : null;
         if (btn && !btn.disabled) {
+          if (btn._jbFlashTimer) {
+            window.clearTimeout(btn._jbFlashTimer);
+          }
           btn.classList.remove("is-flashing");
           void btn.offsetWidth;
           btn.classList.add("is-flashing");
-          window.setTimeout(function () {
+          btn._jbFlashTimer = window.setTimeout(function () {
             btn.classList.remove("is-flashing");
+            btn._jbFlashTimer = 0;
           }, 720);
         }
       });
@@ -1141,12 +1227,16 @@
       }
 
       var LOCAL_SOUND_PATH = "./assets/Notification%20Sound/JBNotification.mp3";
+      var sharedAudioInstance = null;
 
       function playLocalBundledSoundFallback() {
         try {
-          var audio = new Audio(LOCAL_SOUND_PATH);
-          audio.preload = "auto";
-          var p = audio.play();
+          if (!sharedAudioInstance) {
+            sharedAudioInstance = new Audio(LOCAL_SOUND_PATH);
+            sharedAudioInstance.preload = "auto";
+          }
+          sharedAudioInstance.currentTime = 0;
+          var p = sharedAudioInstance.play();
           if (p && typeof p.catch === "function") p.catch(function () {});
         } catch (e) {}
       }
