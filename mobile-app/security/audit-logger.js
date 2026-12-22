@@ -2,22 +2,25 @@
  * @file    mobile-app/security/audit-logger.js
  * @purpose Tamper-evident, hash-chained security & debug audit logger for the
  *          JB Career Solutions App.
- * @version 1.0.0 (Phase 3 — Security & Breach Investigation)
+ * @version 1.1.0 (Race-Safe Queue + Rolling Anchor Hash Fix)
  *
- * - Links every log entry mathematically to the previous entry's SHA-256 hash
+ * - Serializes hash-chain writes so rapid taps cannot fork the chain
+ * - Preserves rolling anchor hash when trimming past 250 entries so
+ *   verifyAuditChainIntegrity() stays accurate long-term
  * - Strictly strips passwords, tokens, and raw résumé text (Zero-PII policy)
- * - Buffers asynchronously in local storage and flushes to Jermaine's server
- *   in batches so logging never slows down the app UI
  */
 
 import { sha256Hex } from "./vault-crypto.js";
 
 const AUDIT_STORAGE_KEY = "jb_app_security_audit_chain_v1";
+const AUDIT_ANCHOR_KEY = "jb_app_security_audit_anchor_v1";
 const MAX_LOCAL_ENTRIES = 250;
 const FORBIDDEN_KEYS = new Set([
-  "password", "passphrase", "token", "secret", "resumeText", "rawText",
+  "password", "passphrase", "token", "secret", "resumetext", "rawtext",
   "sin", "dob", "email", "phone", "address", "ciphertext"
 ]);
+
+let writeQueue = Promise.resolve();
 
 function sanitizeMeta(meta = {}) {
   const clean = {};
@@ -28,6 +31,14 @@ function sanitizeMeta(meta = {}) {
     }
   }
   return clean;
+}
+
+function readAnchor() {
+  try {
+    return localStorage.getItem(AUDIT_ANCHOR_KEY) || "GENESIS";
+  } catch {
+    return "GENESIS";
+  }
 }
 
 function readChain() {
@@ -42,44 +53,65 @@ function readChain() {
 
 function writeChain(entries) {
   try {
-    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(entries.slice(-MAX_LOCAL_ENTRIES)));
+    let trimmed = entries;
+    if (entries.length > MAX_LOCAL_ENTRIES) {
+      const dropCount = entries.length - MAX_LOCAL_ENTRIES;
+      const lastDropped = entries[dropCount - 1];
+      if (lastDropped && lastDropped.hash) {
+        localStorage.setItem(AUDIT_ANCHOR_KEY, lastDropped.hash);
+      }
+      trimmed = entries.slice(dropCount);
+    }
+    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(trimmed));
   } catch {
     // Never crash app on storage pressure
   }
 }
 
-export async function logSecurityEvent({
+export function logSecurityEvent({
   action,
   severity = "info",
   userId = "anonymous",
   sessionId = "local",
   meta = {},
 }) {
-  const chain = readChain();
-  const prevHash = chain.length > 0 ? chain[chain.length - 1].hash : "GENESIS";
+  const task = async () => {
+    const chain = readChain();
+    const prevHash = chain.length > 0 ? chain[chain.length - 1].hash : readAnchor();
 
-  const record = {
-    ts: new Date().toISOString(),
-    action: String(action || "unknown_action").slice(0, 64),
-    severity,
-    userId: String(userId).slice(0, 64),
-    sessionId: String(sessionId).slice(0, 64),
-    meta: sanitizeMeta(meta),
-    prevHash,
+    const record = {
+      ts: new Date().toISOString(),
+      action: String(action || "unknown_action").slice(0, 64),
+      severity,
+      userId: String(userId).slice(0, 64),
+      sessionId: String(sessionId).slice(0, 64),
+      meta: sanitizeMeta(meta),
+      prevHash,
+    };
+
+    const hash = await sha256Hex(JSON.stringify(record));
+    const entry = { ...record, hash };
+    chain.push(entry);
+    writeChain(chain);
+    return entry;
   };
 
-  const hash = await sha256Hex(JSON.stringify(record));
-  const entry = { ...record, hash };
-  chain.push(entry);
-  writeChain(chain);
-  return entry;
+  writeQueue = writeQueue.then(task, task);
+  return writeQueue;
 }
 
 export async function verifyAuditChainIntegrity() {
+  try {
+    await writeQueue;
+  } catch {
+    // Ignore earlier write errors
+  }
+
   const chain = readChain();
+  const anchor = readAnchor();
   for (let i = 0; i < chain.length; i += 1) {
     const current = chain[i];
-    const expectedPrev = i === 0 ? "GENESIS" : chain[i - 1].hash;
+    const expectedPrev = i === 0 ? anchor : chain[i - 1].hash;
     if (current.prevHash !== expectedPrev) {
       return { valid: false, brokenAtIndex: i, totalEntries: chain.length };
     }
@@ -96,6 +128,7 @@ export async function flushAuditLogsToServer(endpointUrl, authToken = "") {
   if (!navigator.onLine || !endpointUrl) {
     return { flushed: 0, reason: "offline_or_no_endpoint" };
   }
+  await writeQueue.catch(() => {});
   const chain = readChain();
   if (chain.length === 0) return { flushed: 0 };
 
