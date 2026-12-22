@@ -481,6 +481,13 @@ function wireEvents() {
     setSelectedFile(file);
   });
 
+  el.resumeTextarea?.addEventListener("input", () => {
+    const hasText = (el.resumeTextarea?.value || "").trim().length > 0;
+    if (el.resetBtn) {
+      el.resetBtn.hidden = !hasText && !state.selectedFile;
+    }
+  });
+
   // Drag-and-drop ergonomics
   if (el.dropzone) {
     ["dragenter", "dragover"].forEach((evt) => {
