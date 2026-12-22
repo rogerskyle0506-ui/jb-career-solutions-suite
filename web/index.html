@@ -2,19 +2,70 @@
 <html lang="en-CA">
 <head>
   <!--
-    @file    mobile-app/app-shell.html
-    @purpose Standalone Native-Tab Mobile App Shell for JB Career Solutions.
-             Matched to jbcareersolutions.com live light-luxury theme with
-             Python-generated sharp gold-flash buttons, offline cache,
-             indexed WordPress navigation, Back-history, encrypted vault,
-             and Jermaine's Admin Console.
-    @version 1.6.0 (Android Storage + Notification Permissions & Native Alerts)
+    @file    web/index.html
+    @purpose SEO-friendly, WCAG AA accessible Free Canadian Résumé Scorecard
+             matched to jbcareersolutions.com live light-luxury theme with
+             Python-generated sharp animated gold buttons.
+    @version 1.3.0 (Clean App-Embed Mode + Anti-Recursion)
   -->
   <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
-  <title>JB Career Solutions App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Canadian Résumé Scorecard | JB Career Solutions</title>
+  <meta
+    name="description"
+    content="Know what to fix before you apply. Get a free, recruiter-informed 100-point review of your résumé right in your browser, with practical recommendations for your next move."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://jbcareersolutions.com/free-resume-scorecard/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:site_name" content="JB Career Solutions" />
+  <meta property="og:title" content="Free Canadian Résumé Scorecard | JB Career Solutions" />
+  <meta
+    property="og:description"
+    content="Recruiter-informed 100-point Canadian résumé scorecard—browser-private, free, with no email or sign-up required."
+  />
+  <meta property="og:url" content="https://jbcareersolutions.com/free-resume-scorecard/" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free Canadian Résumé Scorecard | JB Career Solutions" />
+  <meta
+    name="twitter:description"
+    content="Instant, transparent 100-point Canadian résumé scorecard—browser-private, no email required."
+  />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "JB Career Solutions Free Canadian Résumé Scorecard",
+      "url": "https://jbcareersolutions.com/free-resume-scorecard/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "en-CA",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CAD"
+      },
+      "provider": {
+        "@type": "Organization",
+        "name": "JB Career Solutions",
+        "url": "https://jbcareersolutions.com",
+        "email": "jermaine@jbcareersolutions.com",
+        "telephone": "+1-866-944-8190",
+        "areaServed": "CA"
+      },
+      "description": "Browser-based deterministic résumé scorecard providing recruiter-informed feedback across ATS compatibility, professional presentation, Canadian English writing quality, achievements and impact, readiness for your next role, and optional job-posting alignment."
+    }
+  </script>
+
+  <link rel="icon" type="image/jpeg" href="./assets/brand/logos/jb-logo.jpg" />
+  <link rel="apple-touch-icon" href="./assets/brand/logos/jb-logo.jpg" />
+
+  <!-- Scoped Design System + Python-Generated Sharp Animated Buttons -->
   <link rel="stylesheet" href="./styles/tokens.css" />
   <link rel="stylesheet" href="./styles/layout.css" />
   <link rel="stylesheet" href="./styles/components.css" />
@@ -22,1272 +73,605 @@
   <link rel="stylesheet" href="./styles/theme-polish.css" />
   <link rel="stylesheet" href="./styles/responsive.css" />
   <style>
-    /* All-Device & All-Viewport Base (Live Light-Luxury Theme) */
-    html, body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      background-color: var(--jb-bg-page);
-      color: var(--jb-text-primary);
-    }
-    body.jb-app-body {
-      padding-bottom: 84px;
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
-    }
-    .jb-app-topbar {
-      position: -webkit-sticky;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.65rem 1rem;
-      background: #FFFFFF;
-      background: rgba(255, 255, 255, 0.96);
-      border-bottom: 1px solid var(--jb-border-light);
-      box-shadow: 0 2px 10px rgba(34, 33, 31, 0.05);
-    }
-    .jb-topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      min-width: 0;
-    }
-    .jb-global-back {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 40px;
-      min-height: 40px;
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      border: 1px solid var(--jb-border-strong);
-      background: #FFFFFF;
-      color: var(--jb-gold-deep);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .jb-global-back:hover {
-      background: var(--jb-surface-3);
-      border-color: var(--jb-gold);
-    }
-    .jb-global-back[hidden] {
-      display: none;
-    }
-    .jb-sync-pill {
-      flex-shrink: 0;
-      padding: 0.32rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: var(--jb-gold-pill-bg);
-      border: 1px solid #DFCFA8;
-      color: var(--jb-gold-deep);
-      cursor: pointer;
-    }
-    .jb-tab-view {
-      display: none;
-      padding: 1.25rem 1rem 2.25rem;
-      width: 100%;
-      max-width: 1040px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .jb-tab-view.is-active {
-      display: block;
-    }
-    .jb-index-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-    .jb-index-card {
-      touch-action: manipulation;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      width: 100%;
-      min-height: 58px;
-      text-align: left;
-      padding: 0.95rem 1.15rem;
-      background: #FFFFFF;
-      border: 1px solid var(--jb-border-light);
-      border-radius: var(--jb-radius-md);
-      color: var(--jb-text-primary);
-      box-shadow: var(--jb-shadow-sm);
-      cursor: pointer;
-      transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease;
-    }
-    .jb-index-card:hover,
-    .jb-index-card:focus-visible {
-      border-color: var(--jb-gold);
-      background: var(--jb-surface-3);
-      transform: translateY(-1px);
-    }
-    .jb-index-card__title {
-      display: block;
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--jb-text-primary);
-    }
-    .jb-index-card__meta {
-      display: block;
-      margin-top: 0.2rem;
-      font-size: 0.78rem;
-      color: var(--jb-text-muted);
-    }
-    .jb-index-card__arrow {
-      color: var(--jb-gold-deep);
-      font-weight: 800;
-      font-size: 1.1rem;
-      flex-shrink: 0;
-    }
-    /* Profile, Vault & Admin Console Controls */
-    .jb-vault-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-    .jb-vault-badge {
-      padding: 0.3rem 0.78rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      border: 1px solid #DFCFA8;
-      background: var(--jb-gold-pill-bg);
-      color: var(--jb-gold-deep);
-    }
-    .jb-vault-badge[data-state="unlocked"] {
-      border-color: rgba(30, 126, 85, 0.35);
-      background: var(--jb-tier-strong-bg);
-      color: var(--jb-tier-strong);
-    }
-    .jb-app-input,
-    .jb-app-select {
-      width: 100%;
-      min-height: 44px;
-      padding: 0.6rem 0.85rem;
-      border-radius: 6px;
-      border: 1px solid var(--jb-border-strong);
-      background: #FFFFFF;
-      color: var(--jb-text-primary);
-      font-family: var(--jb-font-body);
-      font-size: 0.92rem;
-    }
-    .jb-app-input::placeholder {
-      color: var(--jb-text-muted);
-    }
-    .jb-form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-    }
-    .jb-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.65rem;
-      margin: 1rem 0;
-    }
-    .jb-meta-tile {
-      padding: 0.75rem 0.95rem;
-      border-radius: 10px;
-      border: 1px solid var(--jb-border-light);
-      background: var(--jb-surface-2);
-    }
-    .jb-meta-tile__label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--jb-text-muted);
-    }
-    .jb-meta-tile__value {
-      display: block;
-      margin-top: 0.2rem;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--jb-text-primary);
-    }
-    .jb-audit-list {
-      display: grid;
-      gap: 0.55rem;
-      margin-top: 1rem;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-    .jb-audit-item {
-      padding: 0.7rem 0.9rem;
-      border-radius: 8px;
-      border: 1px solid var(--jb-border-light);
-      background: var(--jb-surface-2);
-      font-size: 0.8rem;
-    }
-    .jb-audit-item__top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 700;
-      color: var(--jb-text-primary);
-    }
-    .jb-audit-item__sev {
-      padding: 0.14rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .jb-audit-item__sev--info {
-      background: var(--jb-gold-pill-bg);
-      color: var(--jb-gold-deep);
-    }
-    .jb-audit-item__sev--warn {
-      background: var(--jb-tier-developing-bg);
-      color: var(--jb-tier-developing);
-    }
-    .jb-audit-item__meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      margin-top: 0.3rem;
-      font-size: 0.72rem;
-      color: var(--jb-text-muted);
-      font-family: var(--jb-font-mono);
-    }
-    /* Pagination Controls */
-    .jb-pagination {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-top: 1.15rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid var(--jb-border-light);
-    }
-    .jb-pagination[hidden] {
-      display: none;
-    }
-    .jb-pagination__info {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--jb-text-muted);
-    }
-    .jb-reader-body {
-      margin-top: 1rem;
-      color: var(--jb-text-secondary);
-      line-height: 1.7;
-      word-wrap: break-word;
-    }
-    .jb-reader-body h2,
-    .jb-reader-body h3 {
-      color: var(--jb-text-primary);
-      font-family: var(--jb-font-display);
-      margin-top: 1.25rem;
-    }
-    .jb-reader-body a {
-      color: var(--jb-gold-deep);
-      text-decoration: underline;
-    }
-    .jb-reader-body ul {
-      padding-left: 1.25rem;
-    }
-    .jb-scorecard-frame {
-      width: 100%;
-      height: 80vh;
-      height: 80dvh;
-      min-height: 540px;
-      border: 1px solid var(--jb-border-light);
-      border-radius: 14px;
-      background: #FFFFFF;
-      box-shadow: var(--jb-shadow-sm);
-    }
-    /* 6-Tab Matte Dark Bottom Nav (Matches Live #171717 Footer + Gold Accent) */
-    .jb-bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      display: flex;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      background: #171717;
-      border-top: 2px solid var(--jb-gold);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.16);
-    }
-    .jb-bottom-nav__btn {
-      touch-action: manipulation;
-      flex: 1 1 16.66%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 58px;
-      padding: 0.35rem 0.15rem;
-      background: transparent;
-      border: 0;
-      color: #CFC8B8;
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .jb-bottom-nav__btn.is-active {
-      color: #F3D992;
-      background: rgba(199, 162, 74, 0.12);
-    }
-    /* Tablet, Landscape & Large Screen Scaling */
-    @media (min-width: 768px) {
-      .jb-index-list--grid,
-      .jb-form-grid--2col,
-      .jb-meta-grid--2col {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .jb-tab-view {
-        padding: 1.5rem 2rem 2.5rem;
-      }
-      .jb-bottom-nav__btn {
-      touch-action: manipulation;
-        font-size: 0.8rem;
-      }
-    }
-    @media (max-height: 520px) and (orientation: landscape) {
-      .jb-app-topbar {
-        padding: 0.45rem 1rem;
-      }
-      .jb-bottom-nav__btn {
-      touch-action: manipulation;
-        min-height: 46px;
-      }
-      body.jb-app-body {
-        padding-bottom: 60px;
-      }
+    /* Clean embedded mode inside the Android app's Score tab (no double header or APK promo) */
+    body.jb-embedded-in-app .jb-header,
+    body.jb-embedded-in-app .jb-footer,
+    body.jb-embedded-in-app #jb-app-download {
+      display: none !important;
     }
   </style>
+  <script>
+    (function () {
+      try {
+        if (window.self !== window.top || window.location.search.indexOf("embed=app") !== -1) {
+          document.documentElement.classList.add("jb-embedded-in-app");
+          document.addEventListener("DOMContentLoaded", function () {
+            document.body.classList.add("jb-embedded-in-app");
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
-<body class="jb-scorecard-scope jb-app-body">
-  <header class="jb-app-topbar">
-    <div class="jb-topbar-left">
-      <button id="jb-global-back-btn" type="button" class="jb-global-back" hidden aria-label="Go back to previous tab or page">
-        ← Back
-      </button>
-      <div class="jb-brand">
+<body class="jb-scorecard-scope">
+  <a class="jb-skip-link" href="#jb-main-content">Skip to Résumé Scorecard</a>
+
+  <!-- ======================================================================
+       Site Header (Standalone Preview; WordPress plugin mounts <main>)
+       ====================================================================== -->
+  <header class="jb-header" role="banner">
+    <div class="jb-container jb-header__inner">
+      <a class="jb-brand" href="https://jbcareersolutions.com" aria-label="JB Career Solutions Home">
         <span class="jb-brand__mark jb-brand__mark--logo">
-          <img src="./assets/brand/logos/jb-logo.jpg" alt="JB Career Solutions" width="44" height="44" />
+          <img src="./assets/brand/logos/jb-logo.jpg" alt="JB Career Solutions logo" width="48" height="48" />
         </span>
         <span class="jb-brand__text">
           <span class="jb-brand__name">JB Career Solutions</span>
-          <span class="jb-brand__tagline">Offline-Ready App</span>
+          <span class="jb-brand__tagline">Strategy Before Documents</span>
         </span>
-      </div>
+      </a>
+
+      <nav class="jb-nav" aria-label="Primary">
+        <a class="jb-nav__link" href="https://jbcareersolutions.com/services/">Services &amp; Packages</a>
+        <a class="jb-nav__link" href="#jb-how-it-works">How It Works</a>
+        <a
+          class="jb-btn jb-btn--gold-outline jb-btn--sm"
+          href="https://jbcareersolutions.com/contact/"
+          data-jb-track="discovery_call"
+          data-jb-cta-location="header"
+        >
+          Free Discovery Call
+        </a>
+      </nav>
     </div>
-    <button id="jb-sync-btn" type="button" class="jb-sync-pill" title="Tap to refresh cached content">
-      Synced
-    </button>
   </header>
 
-  <!-- Update Banner (Hidden unless a newer APK is published) -->
-  <div id="jb-update-banner" class="jb-alert jb-alert--info" style="margin: 0.75rem 1rem;" hidden></div>
+  <main id="jb-main-content" class="jb-main" tabindex="-1">
+    <!-- ====================================================================
+         Hero Banner (Matched to Live jbcareersolutions.com Layout & Copy)
+         ==================================================================== -->
+    <section class="jb-hero" aria-labelledby="jb-hero-heading">
+      <div class="jb-container jb-hero__grid">
+        <div class="jb-hero__content">
+          <p class="jb-eyebrow">Recruiter-Informed • Canadian Résumé Guidance • Free</p>
+          <h1 id="jb-hero-heading" class="jb-hero__title">
+            Free Canadian Résumé Scorecard
+          </h1>
+          <p class="jb-hero__lead">
+            Know what to fix before you apply. Get a free, recruiter-informed 100-point review of
+            your résumé, with practical recommendations for your next move.
+          </p>
 
-  <!-- TAB 1: HOME / DIRECTORY -->
-  <section id="tab-home" class="jb-tab-view is-active" aria-label="Home">
-    <div class="jb-panel">
-      <p class="jb-eyebrow">Strategy Before Documents</p>
-      <h1 class="jb-section-title">Welcome to JB Career Solutions</h1>
-      <p class="jb-section-subtitle">
-        Browse every service, FAQ, and Career Corner article directly inside the app—even offline.
-      </p>
-      <div class="jb-form-actions" style="margin-top: 1.25rem;">
-        <button type="button" class="jb-btn jb-btn--gold" data-switch-tab="tab-scorecard">
-          Open Free Résumé Scorecard
-        </button>
-        <button type="button" class="jb-btn jb-btn--gold-outline" data-switch-tab="tab-sections">
-          Browse All Site Sections
-        </button>
-        <button type="button" class="jb-btn jb-btn--ghost" data-switch-tab="tab-profile">
-          Encrypted Profile &amp; Vault
-        </button>
-      </div>
-    </div>
-    <div id="jb-home-quick-index" class="jb-index-list jb-index-list--grid"></div>
-  </section>
-
-  <!-- TAB 2: BUILT-IN RÉSUMÉ SCORECARD -->
-  <section id="tab-scorecard" class="jb-tab-view" aria-label="Résumé Scorecard">
-    <iframe
-      title="JB Career Solutions Free Résumé Scorecard"
-      src="./index.html"
-      class="jb-scorecard-frame"
-    ></iframe>
-  </section>
-
-  <!-- TAB 3: INDEXED SITE SECTIONS -->
-  <section id="tab-sections" class="jb-tab-view" aria-label="Site Sections">
-    <div id="jb-sections-list-view">
-      <p class="jb-eyebrow">Indexed Site Sections</p>
-      <h2 class="jb-section-title">Pages &amp; Folders</h2>
-      <p class="jb-section-subtitle">Tap any section to view its indexed topics or full page inside the app.</p>
-      <div id="jb-sections-list" class="jb-index-list jb-index-list--grid"></div>
-      <div id="jb-sections-pagination" class="jb-pagination" hidden></div>
-    </div>
-
-    <div id="jb-section-detail-view" hidden>
-      <div class="jb-panel">
-        <p id="jb-detail-kicker" class="jb-eyebrow"></p>
-        <h2 id="jb-detail-title" class="jb-section-title"></h2>
-        <div id="jb-detail-children" class="jb-index-list"></div>
-        <div id="jb-detail-pagination" class="jb-pagination" hidden></div>
-        <div id="jb-detail-body" class="jb-reader-body"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 4: CAREER CORNER BLOG -->
-  <section id="tab-blog" class="jb-tab-view" aria-label="Career Corner">
-    <p class="jb-eyebrow">Career Corner</p>
-    <h2 class="jb-section-title">Articles &amp; Insights</h2>
-    <p class="jb-section-subtitle">Cached locally from jbcareersolutions.com for offline reading.</p>
-    <div id="jb-blog-list" class="jb-index-list jb-index-list--grid"></div>
-    <div id="jb-blog-pagination" class="jb-pagination" hidden></div>
-  </section>
-
-  <!-- TAB 5: BOOK / CONTACT -->
-  <section id="tab-contact" class="jb-tab-view" aria-label="Contact">
-    <div class="jb-panel">
-      <p class="jb-eyebrow">Virtual Career Support Across Canada</p>
-      <h2 class="jb-section-title">Connect With Jermaine</h2>
-      <p class="jb-section-subtitle">
-        No pressure. No generic advice. Just a focused conversation about your next career move.
-      </p>
-      <div class="jb-index-list" style="margin-top: 1.25rem;">
-        <a class="jb-btn jb-btn--gold" href="https://jbcareersolutions.com/contact/" target="_blank" rel="noopener noreferrer">
-          Book a Free 30-Minute Discovery Call
-        </a>
-        <a class="jb-btn jb-btn--gold-outline" href="tel:+18669448190">Call 1-866-944-8190</a>
-        <a class="jb-btn jb-btn--ghost" href="mailto:jermaine@jbcareersolutions.com">Email jermaine@jbcareersolutions.com</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 6: ENCRYPTED PROFILE, LOGIN & ADMIN AUDIT CONSOLE (PHASE 3 & 4) -->
-  <section id="tab-profile" class="jb-tab-view" aria-label="Encrypted Profile and Vault">
-    <div class="jb-vault-header">
-      <div>
-        <p class="jb-eyebrow">AES-256-GCM Vault • Hash-Chained Audit</p>
-        <h2 class="jb-section-title">Profile &amp; Security</h2>
-      </div>
-      <span id="jb-vault-status-badge" class="jb-vault-badge" data-state="locked">Not Set Up</span>
-    </div>
-
-    <div id="jb-vault-crypto-warning" class="jb-alert jb-alert--error" hidden>
-      Web Crypto API is unavailable on this browser context. Open via HTTPS or the signed Android app to enable AES-256-GCM encryption.
-    </div>
-
-    <div id="jb-vault-alert" class="jb-alert" role="status" aria-live="polite" hidden></div>
-
-    <!-- Android Storage & Notification Permissions Panel -->
-    <div id="jb-permissions-card" class="jb-panel" style="margin-bottom: 1rem;">
-      <p class="jb-card-kicker">Device Access • Uploads &amp; Alerts</p>
-      <h3 class="jb-card__title">Storage &amp; Notification Permissions</h3>
-      <p class="jb-card__body" style="margin-bottom: 1rem;">
-        Allow notifications so you get alerted when résumé scans or uploads finish, when a new app update is ready, or when Jermaine sends an update.
-      </p>
-      <div class="jb-meta-grid jb-meta-grid--2col" style="margin-top: 0;">
-        <div class="jb-meta-tile">
-          <span class="jb-meta-tile__label">Notifications</span>
-          <span id="jb-perm-notif-status" class="jb-meta-tile__value">Checking…</span>
-        </div>
-        <div class="jb-meta-tile">
-          <span class="jb-meta-tile__label">File Uploads / Storage</span>
-          <span id="jb-perm-storage-status" class="jb-meta-tile__value">Checking…</span>
-        </div>
-      </div>
-      <div id="jb-perm-alert" class="jb-alert jb-alert--info" role="status" aria-live="polite" hidden></div>
-      <div class="jb-form-actions" style="margin-top: 0.5rem;">
-        <button id="jb-perm-request-btn" type="button" class="jb-btn jb-btn--gold jb-btn--sm">
-          Allow Storage &amp; Notifications
-        </button>
-        <button id="jb-perm-test-notif-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
-          Send Test Notification
-        </button>
-      </div>
-    </div>
-
-    <!-- Unlock Existing Encrypted Profile -->
-    <div id="jb-vault-unlock-card" class="jb-panel" style="margin-bottom: 1rem;" hidden>
-      <p class="jb-card-kicker">Saved Vault Detected</p>
-      <h3 class="jb-card__title">Unlock Your Encrypted Profile</h3>
-      <p class="jb-card__body" style="margin-bottom: 1rem;">
-        Enter your passphrase to decrypt your profile in memory for this session.
-      </p>
-      <form id="jb-vault-unlock-form" class="jb-form-grid" novalidate>
-        <div>
-          <label class="jb-label" for="jb-unlock-passphrase">Vault Passphrase</label>
-          <input id="jb-unlock-passphrase" class="jb-app-input" type="password" autocomplete="current-password" placeholder="Enter your passphrase" />
-        </div>
-        <div class="jb-form-actions" style="margin-top: 0.25rem;">
-          <button type="submit" class="jb-btn jb-btn--gold">Unlock Vault</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Active Signed-In Session View -->
-    <div id="jb-vault-session-card" class="jb-panel" style="margin-bottom: 1rem;" hidden>
-      <p class="jb-card-kicker">Session Active (In-Memory Only)</p>
-      <h3 class="jb-card__title">Signed In</h3>
-      <div class="jb-meta-grid jb-meta-grid--2col">
-        <div class="jb-meta-tile">
-          <span class="jb-meta-tile__label">Display Name</span>
-          <span id="jb-session-name" class="jb-meta-tile__value">—</span>
-        </div>
-        <div class="jb-meta-tile">
-          <span class="jb-meta-tile__label">Role</span>
-          <span id="jb-session-role" class="jb-meta-tile__value">—</span>
-        </div>
-        <div class="jb-meta-tile">
-          <span class="jb-meta-tile__label">Hashed User ID</span>
-          <span id="jb-session-userid" class="jb-meta-tile__value" style="font-family: var(--jb-font-mono); font-size: 0.85rem;">—</span>
-        </div>
-        <div class="jb-meta-tile">
-          <span class="jb-meta-tile__label">Career Stage</span>
-          <span id="jb-session-stage" class="jb-meta-tile__value">—</span>
-        </div>
-      </div>
-      <div class="jb-form-actions" style="margin-top: 0.5rem;">
-        <button id="jb-vault-logout-btn" type="button" class="jb-btn jb-btn--gold-outline">
-          Lock &amp; Wipe Session Memory
-        </button>
-      </div>
-    </div>
-
-    <!-- Admin Security Audit & Split-Screen Command Center (Visible Only for Admin Role) -->
-    <div id="jb-admin-console" class="jb-panel" style="margin-bottom: 1rem;" hidden>
-      <div class="jb-vault-header">
-        <div>
-          <p class="jb-card-kicker">Admin Console • JB Career Solutions</p>
-          <h3 class="jb-card__title" style="margin-bottom: 0;">Security Audit Log &amp; Command Center</h3>
-        </div>
-        <span id="jb-audit-count" class="jb-vault-badge">0 local events</span>
-      </div>
-      <p class="jb-card__body" style="margin-bottom: 1rem;">
-        Tamper-evident SHA-256 hash chain recording logins, lockouts, tab access, and admin views—with zero passwords or raw résumé text stored.
-        <em>(Production admin access requires server-verified signed tokens.)</em>
-      </p>
-
-      <div class="jb-form-actions" style="margin-top: 0; margin-bottom: 0.85rem;">
-        <a href="./admin/admin-center.html" class="jb-btn jb-btn--gold jb-btn--sm">
-          Open Split-Screen Command Center
-        </a>
-        <button id="jb-audit-verify-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
-          Verify Chain Integrity
-        </button>
-        <button id="jb-audit-refresh-btn" type="button" class="jb-btn jb-btn--ghost jb-btn--sm">
-          Refresh Log
-        </button>
-        <button id="jb-audit-export-btn" type="button" class="jb-btn jb-btn--ghost jb-btn--sm">
-          Export Audit JSON
-        </button>
-        <button id="jb-admin-toggle-brief" type="button" class="jb-btn jb-btn--ghost jb-btn--sm">
-          25-Point Brief Notes
-        </button>
-      </div>
-
-      <div id="jb-admin-brief-info" class="jb-alert jb-alert--info" hidden>
-        Opted-in client résumés and 25-category Coach Intelligence Briefs currently deliver directly to jermaine@jbcareersolutions.com via WordPress mail with zero database storage. Connect the Phase 3 backend endpoint below when Jermaine enables server-side vault syncing.
-      </div>
-
-      <div class="jb-form-grid" style="margin-top: 0.75rem;">
-        <div>
-          <label class="jb-label" for="jb-audit-endpoint">Server Audit Ingest Endpoint (HTTPS)</label>
-          <input
-            id="jb-audit-endpoint"
-            class="jb-app-input"
-            type="url"
-            placeholder="https://api.jbcareersolutions.com/v1/audit/ingest"
-          />
-        </div>
-        <div>
-          <button id="jb-audit-flush-btn" type="button" class="jb-btn jb-btn--gold-outline jb-btn--sm">
-            Sync Logs to Server
-          </button>
-        </div>
-      </div>
-
-      <div id="jb-audit-status" class="jb-alert" role="status" aria-live="polite" hidden></div>
-      <div id="jb-audit-list" class="jb-audit-list"></div>
-    </div>
-
-    <!-- Create / Update Encrypted Profile Form -->
-    <div id="jb-vault-create-card" class="jb-panel">
-      <p class="jb-card-kicker">Client-Side Encrypted Storage</p>
-      <h3 class="jb-card__title">Create or Update Encrypted Profile</h3>
-      <p class="jb-card__body" style="margin-bottom: 1rem;">
-        Your profile is encrypted locally using <strong>PBKDF2-SHA256</strong> and <strong>AES-256-GCM</strong> before anything is saved or synced.
-      </p>
-
-      <form id="jb-vault-create-form" class="jb-form-grid" novalidate>
-        <div class="jb-form-grid jb-form-grid--2col">
-          <div>
-            <label class="jb-label" for="jb-create-username">Username or Email ID</label>
-            <input id="jb-create-username" class="jb-app-input" type="text" autocomplete="username" placeholder="e.g., alex.chen" />
+          <div class="jb-hero__actions">
+            <a
+              href="#jb-scorecard-form"
+              class="jb-btn jb-btn--primary jb-btn--lg"
+              data-jb-scroll-to="#jb-scorecard-form"
+            >
+              Review my résumé
+            </a>
+            <button
+              id="jb-try-sample-btn"
+              type="button"
+              class="jb-btn jb-btn--gold-outline jb-btn--lg"
+            >
+              Try a sample résumé
+            </button>
           </div>
-          <div>
-            <label class="jb-label" for="jb-create-displayname">Display Name</label>
-            <input id="jb-create-displayname" class="jb-app-input" type="text" autocomplete="name" placeholder="e.g., Alex Chen" />
+
+          <ol class="jb-mini-steps" aria-label="Three simple steps">
+            <li><span class="jb-mini-steps__num" aria-hidden="true">1</span> Upload or paste</li>
+            <li><span class="jb-mini-steps__num" aria-hidden="true">2</span> Get your score</li>
+            <li><span class="jb-mini-steps__num" aria-hidden="true">3</span> See what to improve</li>
+          </ol>
+
+          <ul class="jb-trust-list" aria-label="Key privacy guarantees">
+            <li>Your résumé never leaves your device</li>
+            <li>Free, with no email or sign-up required</li>
+          </ul>
+        </div>
+
+        <aside class="jb-hero__rubric-card" aria-label="100-Point Scoring Breakdown">
+          <p class="jb-card-kicker">What We Evaluate (100 Points)</p>
+          <ul class="jb-rubric-preview">
+            <li><span>ATS Compatibility</span><strong>20 pts</strong></li>
+            <li><span>Professional Presentation</span><strong>15 pts</strong></li>
+            <li><span>Canadian English &amp; Writing</span><strong>15 pts</strong></li>
+            <li><span>Achievements &amp; Impact</span><strong>25 pts</strong></li>
+            <li><span>Readiness for Your Next Role</span><strong>25 pts</strong></li>
+          </ul>
+          <p class="jb-rubric-preview__note">
+            + Compare with a job posting for a separate match score.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Interactive Assessment Form
+         ==================================================================== -->
+    <section class="jb-section" aria-labelledby="jb-upload-heading">
+      <div class="jb-container">
+        <form id="jb-scorecard-form" class="jb-panel jb-panel--elevated" novalidate>
+          <div class="jb-panel__header">
+            <span class="jb-step-badge">Step 1 of 3 · Your Résumé</span>
+            <h2 id="jb-upload-heading" class="jb-section-title">Start your résumé review</h2>
+            <p class="jb-section-subtitle">
+              Supports text-based <strong>PDF</strong> and <strong>Word (.docx)</strong> files.
+              Your document stays on your device during analysis. You can also paste plain text below.
+            </p>
+          </div>
+
+          <!-- Optional Career Stage Selector -->
+          <fieldset class="jb-fieldset">
+            <legend class="jb-label">
+              What best describes your next career move? <span class="jb-label__optional">(Optional)</span>
+            </legend>
+            <p class="jb-field-hint" id="jb-stage-hint">
+              Choose the closest match so your review takes your experience and career stage into account.
+            </p>
+            <div class="jb-stage-grid" role="radiogroup" aria-describedby="jb-stage-hint">
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="recent_graduate" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Recent Graduate</span>
+                  <span class="jb-stage-card__desc">0–3 yrs, co-ops &amp; projects</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="experienced_professional" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Experienced Professional</span>
+                  <span class="jb-stage-card__desc">Mid-career specialist (3–10+ yrs)</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="career_changer" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Career Changer</span>
+                  <span class="jb-stage-card__desc">Pivoting industries or roles</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="manager" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Manager</span>
+                  <span class="jb-stage-card__desc">Team, project, or ops lead</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="executive" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Executive</span>
+                  <span class="jb-stage-card__desc">Director, VP, or C-Suite</span>
+                </span>
+              </label>
+
+              <label class="jb-stage-option">
+                <input type="radio" name="careerStage" value="newcomer_canada" />
+                <span class="jb-stage-card">
+                  <span class="jb-stage-card__title">Newcomer to Canada</span>
+                  <span class="jb-stage-card__desc">Aligning global experience</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- File Dropzone -->
+          <div class="jb-field-group">
+            <label class="jb-label" for="jb-resume-file">Upload a résumé (PDF or Word)</label>
+            <div
+              id="jb-dropzone"
+              class="jb-dropzone"
+              role="region"
+              aria-label="Résumé file upload drop zone"
+            >
+              <input
+                id="jb-resume-file"
+                class="jb-dropzone__input"
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                aria-describedby="jb-dropzone-help"
+              />
+              <div class="jb-dropzone__visual" aria-hidden="true">
+                <span class="jb-dropzone__icon">↑</span>
+              </div>
+              <p class="jb-dropzone__title">
+                Drag and drop your résumé here, or <span class="jb-dropzone__browse">browse files</span>
+              </p>
+              <p id="jb-dropzone-help" class="jb-dropzone__hint">
+                PDF or Word (.docx) up to 5 MB • Processed privately in your browser
+              </p>
+              <p id="jb-file-selected" class="jb-file-pill" hidden aria-live="polite"></p>
+            </div>
+          </div>
+
+          <!-- Accessible Fallback: Paste Résumé Text -->
+          <details id="jb-paste-fallback" class="jb-disclosure">
+            <summary class="jb-disclosure__summary">
+              Prefer to paste your résumé text?
+            </summary>
+            <div class="jb-disclosure__body">
+              <label class="jb-label" for="jb-resume-text">Paste Résumé Text</label>
+              <textarea
+                id="jb-resume-text"
+                class="jb-textarea"
+                rows="7"
+                placeholder="Paste your plain résumé text here if your file is image-based or if you want to test quick edits..."
+              ></textarea>
+            </div>
+          </details>
+
+          <!-- Optional Job Posting Alignment Input -->
+          <details id="jb-job-posting-drawer" class="jb-disclosure">
+            <summary class="jb-disclosure__summary">
+              Compare with a job posting (optional)
+            </summary>
+            <div class="jb-disclosure__body">
+              <label class="jb-label" for="jb-job-posting">
+                Target Job Posting <span class="jb-label__optional">(Scored separately from overall résumé quality)</span>
+              </label>
+              <p class="jb-field-hint">
+                We highlight skills and qualifications reflected in your résumé alongside terms not yet mentioned—without assuming you lack unlisted skills.
+              </p>
+              <textarea
+                id="jb-job-posting"
+                class="jb-textarea"
+                rows="6"
+                placeholder="Paste the job title, key responsibilities, and required qualifications from a Canadian job posting..."
+              ></textarea>
+            </div>
+          </details>
+
+          <!-- Live Status / Graceful Unreadable Document Alert -->
+          <div
+            id="jb-status-alert"
+            class="jb-alert"
+            role="alert"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <!-- Submit Controls -->
+          <div class="jb-form-actions">
+            <button id="jb-analyze-btn" type="submit" class="jb-btn jb-btn--primary jb-btn--lg">
+              Review my résumé
+            </button>
+            <button id="jb-reset-btn" type="button" class="jb-btn jb-btn--ghost" hidden>
+              Clear Form
+            </button>
+            <p class="jb-privacy-micro">
+              No email required. Your file stays on your device.
+            </p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Results Dashboard (Revealed After Client-Side Analysis)
+         ==================================================================== -->
+    <section
+      id="jb-results-section"
+      class="jb-section jb-results"
+      aria-labelledby="jb-results-heading"
+      hidden
+    >
+      <div class="jb-container">
+        <div class="jb-disclaimer-bar" role="note">
+          <strong>Guidance, Not a Hiring Prediction:</strong>
+          <span id="jb-disclaimer-text">
+            This scorecard evaluates the clarity, structure, and positioning of your résumé document using transparent rules—not your personal potential or likelihood of being hired.
+          </span>
+        </div>
+
+        <div class="jb-score-hero">
+          <div class="jb-score-hero__dial" aria-live="polite">
+            <div id="jb-score-ring" class="jb-score-ring" style="--jb-score-pct: 0%;">
+              <div class="jb-score-ring__inner">
+                <span id="jb-overall-score" class="jb-score-ring__value">--</span>
+                <span class="jb-score-ring__denom">/ 100</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="jb-score-hero__summary">
+            <span class="jb-step-badge">Step 2 of 3 · Your Score</span>
+            <p id="jb-stage-badge" class="jb-eyebrow">Career Stage Context</p>
+            <h2 id="jb-results-heading" class="jb-score-hero__title">Your Résumé Assessment</h2>
+            <p id="jb-score-band-label" class="jb-band-pill"></p>
+            <p id="jb-score-band-summary" class="jb-score-hero__desc"></p>
+            <p id="jb-stage-context-note" class="jb-score-hero__note"></p>
+
+            <div class="jb-score-hero__actions">
+              <button
+                id="jb-download-pdf-btn"
+                type="button"
+                class="jb-btn jb-btn--gold"
+                data-jb-track="report_download"
+              >
+                Download Branded PDF Report
+              </button>
+              <button id="jb-rescan-btn" type="button" class="jb-btn jb-btn--dark-outline">
+                Scan Another Résumé
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="jb-form-grid jb-form-grid--2col">
-          <div>
-            <label class="jb-label" for="jb-create-stage">Career Stage</label>
-            <select id="jb-create-stage" class="jb-app-select">
-              <option value="recent_graduate">Recent Graduate</option>
-              <option value="experienced_professional" selected>Experienced Professional</option>
-              <option value="career_changer">Career Changer</option>
-              <option value="manager">Manager</option>
-              <option value="executive">Executive</option>
-              <option value="newcomer_canada">Newcomer to Canada</option>
-            </select>
+        <div class="jb-results-block" aria-labelledby="jb-categories-heading">
+          <div class="jb-block-header">
+            <h3 id="jb-categories-heading" class="jb-block-title">Category Breakdown &amp; Point Transparency</h3>
+            <p class="jb-block-subtitle">
+              Expand any category to see what earned credit and exactly why any points were deducted.
+            </p>
           </div>
-          <div>
-            <label class="jb-label" for="jb-create-role">
-              Role <span class="jb-label__optional">(Local preview only)</span>
+          <div id="jb-category-cards" class="jb-category-grid"></div>
+        </div>
+
+        <div class="jb-two-col jb-results-block">
+          <article class="jb-card" aria-labelledby="jb-strengths-heading">
+            <h3 id="jb-strengths-heading" class="jb-card__title">What You Are Doing Well</h3>
+            <ul id="jb-strengths-list" class="jb-check-list jb-check-list--positive"></ul>
+          </article>
+
+          <article class="jb-card" aria-labelledby="jb-canadian-heading">
+            <h3 id="jb-canadian-heading" class="jb-card__title">Canadian Résumé Standards &amp; Credentials</h3>
+            <ul id="jb-canadian-list" class="jb-check-list jb-check-list--neutral"></ul>
+          </article>
+        </div>
+
+        <div
+          id="jb-alignment-panel"
+          class="jb-panel jb-results-block"
+          aria-labelledby="jb-alignment-heading"
+          hidden
+        >
+          <div class="jb-alignment-header">
+            <div>
+              <p class="jb-card-kicker">Separate Assessment • Does Not Affect Your 100-Point Résumé Score</p>
+              <h3 id="jb-alignment-heading" class="jb-block-title">Job-Posting Alignment</h3>
+              <p id="jb-alignment-note" class="jb-block-subtitle">
+                Terms listed under "Not Yet Mentioned" simply did not appear in the document text—this does not assume you lack the skill.
+              </p>
+            </div>
+            <div class="jb-alignment-score-box">
+              <span id="jb-alignment-score" class="jb-alignment-score-box__val">--%</span>
+              <span class="jb-alignment-score-box__label">Keyword &amp; Theme Alignment</span>
+            </div>
+          </div>
+
+          <div class="jb-alignment-columns">
+            <div class="jb-alignment-bucket">
+              <h4 class="jb-alignment-bucket__title jb-alignment-bucket__title--match">Reflected in Your Résumé</h4>
+              <div id="jb-align-matched" class="jb-chip-group"></div>
+            </div>
+            <div class="jb-alignment-bucket">
+              <h4 class="jb-alignment-bucket__title jb-alignment-bucket__title--partial">Partially Reflected</h4>
+              <div id="jb-align-partial" class="jb-chip-group"></div>
+            </div>
+            <div class="jb-alignment-bucket">
+              <h4 class="jb-alignment-bucket__title jb-alignment-bucket__title--gap">Not Yet Mentioned in Document</h4>
+              <div id="jb-align-missing" class="jb-chip-group"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="jb-results-block" aria-labelledby="jb-priorities-heading">
+          <div class="jb-block-header">
+            <span class="jb-step-badge">Step 3 of 3 · See What to Improve</span>
+            <h3 id="jb-priorities-heading" class="jb-block-title">Top 3 Priority Improvements</h3>
+            <p class="jb-block-subtitle">
+              Practical before-and-after rewrite patterns using neutral placeholders so you never invent experience or qualifications.
+            </p>
+          </div>
+          <div id="jb-priority-cards" class="jb-priority-grid"></div>
+        </div>
+
+        <!-- Optional Opt-In Coach Handoff -->
+        <section
+          id="jb-handoff-panel"
+          class="jb-panel jb-results-block"
+          aria-labelledby="jb-handoff-heading"
+        >
+          <p class="jb-card-kicker">Optional • Free Recruiter Review</p>
+          <h3 id="jb-handoff-heading" class="jb-block-title">
+            Send My Résumé &amp; Report to Jermaine
+          </h3>
+          <p class="jb-block-subtitle">
+            Want Jermaine to have your résumé and a private recruiter brief ready before a discovery call?
+            Opt in below to email it directly to JB Career Solutions. Nothing is stored on the website.
+          </p>
+
+          <form id="jb-handoff-form" style="margin-top: 1.25rem;" novalidate>
+            <div class="jb-two-col" style="margin-bottom: 1rem;">
+              <div>
+                <label class="jb-label" for="jb-handoff-name">
+                  Your Name <span class="jb-label__optional">(Optional)</span>
+                </label>
+                <input
+                  id="jb-handoff-name"
+                  class="jb-textarea"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="e.g., Jordan Taylor"
+                  style="min-height: 44px; resize: none;"
+                />
+              </div>
+              <div>
+                <label class="jb-label" for="jb-handoff-email">
+                  Your Email <span class="jb-label__optional">(So Jermaine can reply)</span>
+                </label>
+                <input
+                  id="jb-handoff-email"
+                  class="jb-textarea"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="e.g., jordan@example.ca"
+                  style="min-height: 44px; resize: none;"
+                />
+              </div>
+            </div>
+
+            <label style="display: flex; align-items: flex-start; gap: 0.65rem; margin-bottom: 1rem; cursor: pointer; font-size: 0.875rem; color: var(--jb-text-secondary);">
+              <input
+                id="jb-handoff-consent"
+                type="checkbox"
+                style="margin-top: 0.25rem; width: 18px; height: 18px; accent-color: var(--jb-gold);"
+              />
+              <span>
+                I consent to emailing my résumé and scorecard brief directly to Jermaine at
+                <strong>JB Career Solutions</strong> for a personal review. No copy is saved in any database.
+              </span>
             </label>
-            <select id="jb-create-role" class="jb-app-select">
-              <option value="candidate" selected>Candidate</option>
-              <option value="admin">Admin (Jermaine Preview)</option>
-            </select>
+
+            <div id="jb-handoff-status" class="jb-alert" role="status" aria-live="polite" hidden></div>
+
+            <div class="jb-form-actions" style="margin-top: 1rem;">
+              <button id="jb-handoff-btn" type="submit" class="jb-btn jb-btn--gold">
+                Send My Résumé &amp; Report to Jermaine
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Post-Feedback Service Recommendations -->
+        <section
+          id="jb-recommendations-panel"
+          class="jb-cta-panel"
+          aria-labelledby="jb-next-steps-heading"
+        >
+          <div class="jb-cta-panel__intro">
+            <p class="jb-eyebrow">Optional Next Steps • Zero Pressure</p>
+            <h3 id="jb-next-steps-heading" class="jb-cta-panel__title">
+              Want a Recruiter’s Eye on Your Next Move?
+            </h3>
+            <p id="jb-recommendation-rationale" class="jb-cta-panel__lead">
+              Based on your scorecard findings and selected career focus, here are the most relevant options from JB Career Solutions.
+            </p>
+          </div>
+
+          <div id="jb-service-recommendations" class="jb-rec-grid"></div>
+
+          <div class="jb-cta-panel__footer">
+            <a
+              class="jb-btn jb-btn--primary jb-btn--lg"
+              href="https://jbcareersolutions.com/contact/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-jb-track="discovery_call"
+              data-jb-cta-location="results_footer"
+            >
+              Book a Free 30-Minute Discovery Call
+            </a>
+            <div class="jb-direct-contact">
+              <span>Prefer to reach out directly?</span>
+              <a href="tel:+18669448190">1-866-944-8190</a>
+              <span aria-hidden="true">•</span>
+              <a href="mailto:jermaine@jbcareersolutions.com">jermaine@jbcareersolutions.com</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         Mobile App Download Promo
+         ==================================================================== -->
+    <section id="jb-app-download" class="jb-section" aria-labelledby="jb-app-download-heading" style="padding-top: 0;">
+      <div class="jb-container">
+        <div class="jb-cta-panel" style="margin-top: 0;">
+          <div class="jb-cta-panel__intro">
+            <p class="jb-eyebrow">Offline-Ready Android App • Free Download</p>
+            <h2 id="jb-app-download-heading" class="jb-cta-panel__title">
+              Take JB Career Solutions With You
+            </h2>
+            <p class="jb-cta-panel__lead">
+              Get the standalone <strong>JB Career Solutions</strong> app for instant access to the
+              Free Résumé Scorecard, all indexed FAQs, services, and Career Corner articles—even when
+              you’re offline.
+            </p>
+          </div>
+          <div class="jb-cta-panel__footer" style="margin-top: 1.5rem;">
+            <a
+              id="jb-app-download-link"
+              class="jb-btn jb-btn--primary jb-btn--lg"
+              href="https://jbcareersolutions.com/app/JB-Career-Solutions.apk"
+              download="JB-Career-Solutions.apk"
+              data-jb-track="service_click"
+              data-jb-service-id="android-app-download"
+            >
+              Download the JB Career Solutions App (APK)
+            </a>
+            <p class="jb-privacy-micro">
+              Compatible with modern &amp; legacy Android devices • Auto-syncs when online
+            </p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div>
-          <label class="jb-label" for="jb-create-sync-endpoint">
-            Optional Server Profile Sync URL <span class="jb-label__optional">(HTTPS only)</span>
-          </label>
-          <input
-            id="jb-create-sync-endpoint"
-            class="jb-app-input"
-            type="url"
-            placeholder="https://api.jbcareersolutions.com/v1/profile/vault"
-          />
+    <!-- ====================================================================
+         Honest, Transparent Feedback (Matched to Live Screenshots)
+         ==================================================================== -->
+    <section id="jb-how-it-works" class="jb-section jb-section--subtle" aria-labelledby="jb-methodology-heading">
+      <div class="jb-container">
+        <div class="jb-block-header jb-block-header--center">
+          <p class="jb-eyebrow">Honest, Transparent Feedback</p>
+          <h2 id="jb-methodology-heading" class="jb-section-title">How Your Score Is Calculated</h2>
+          <p class="jb-section-subtitle">
+            Every score follows consistent, explainable checks; it is not a simulation of every employer’s ATS.
+          </p>
         </div>
 
-        <div class="jb-form-grid jb-form-grid--2col">
-          <div>
-            <label class="jb-label" for="jb-create-passphrase">Vault Passphrase (min. 8 chars)</label>
-            <input id="jb-create-passphrase" class="jb-app-input" type="password" autocomplete="new-password" placeholder="Create strong passphrase" />
-          </div>
-          <div>
-            <label class="jb-label" for="jb-create-passphrase-confirm">Confirm Passphrase</label>
-            <input id="jb-create-passphrase-confirm" class="jb-app-input" type="password" autocomplete="new-password" placeholder="Repeat passphrase" />
-          </div>
-        </div>
+        <div class="jb-method-grid">
+          <article class="jb-card">
+            <h3 class="jb-card__title">Fair to different career paths</h3>
+            <p class="jb-card__body">
+              Employment gaps, international experience, and non-quantifiable achievements are never automatically penalized. We look for clarity, scope, ownership, and Canadian readability.
+            </p>
+          </article>
 
-        <div class="jb-form-actions" style="margin-top: 0.25rem;">
-          <button id="jb-create-submit-btn" type="submit" class="jb-btn jb-btn--gold">
-            Save Encrypted Profile
-          </button>
+          <article class="jb-card">
+            <h3 class="jb-card__title">Your résumé stays yours</h3>
+            <p class="jb-card__body">
+              PDF and Word files are read directly inside your browser memory. The scorecard does not upload or store your document. Read our
+              <a href="https://jbcareersolutions.com/privacy-policy/">privacy policy</a>.
+            </p>
+          </article>
+
+          <article class="jb-card">
+            <h3 class="jb-card__title">Built by a Canadian Recruiter</h3>
+            <p class="jb-card__body">
+              Designed around JB Career Solutions’ <em>Strategy Before Documents</em> approach to help professionals across Canada stand out with clarity and confidence.
+            </p>
+          </article>
         </div>
-      </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="jb-footer" role="contentinfo">
+    <div class="jb-container jb-footer__inner">
+      <div>
+        <p class="jb-footer__brand">JB Career Solutions — Virtual Career Support Across Canada</p>
+        <p class="jb-footer__meta">
+          Proudly rated 5.0 on Google •
+          <a href="https://jbcareersolutions.com/privacy-policy/">Privacy Policy</a> •
+          <a href="https://jbcareersolutions.com/services/">Services &amp; Packages</a>
+        </p>
+      </div>
+      <p class="jb-footer__contact">
+        <a href="tel:+18669448190">1-866-944-8190</a> |
+        <a href="mailto:jermaine@jbcareersolutions.com">jermaine@jbcareersolutions.com</a>
+      </p>
     </div>
-  </section>
+  </footer>
 
-  <!-- 6-Tab Bottom Native Navigation Bar -->
-  <nav class="jb-bottom-nav" aria-label="App Navigation">
-    <button type="button" class="jb-bottom-nav__btn is-active" data-switch-tab="tab-home">Home</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-scorecard">Score</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-sections">Pages</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-blog">Blog</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-contact">Book</button>
-    <button type="button" class="jb-bottom-nav__btn" data-switch-tab="tab-profile">Profile</button>
-  </nav>
-
-  <script>
-    (function () {
-      "use strict";
-
-      var PAGE_SIZE = 8;
-      var FALLBACK_CACHE_KEY = "jb_app_wp_cache_v1";
-      var FALLBACK_SEED = {
-        lastSyncedIso: null,
-        isSeedOnly: true,
-        sections: [
-          {
-            id: "services",
-            slug: "services",
-            title: "Services & Packages",
-            summary: "Strategic résumé writing, LinkedIn optimization, and 1:1 career coaching across Canada.",
-            bodyHtml:
-              "<p>JB Career Solutions offers strategy-driven résumé writing, LinkedIn optimization, interview coaching, and 1:1 career coaching virtually across Canada.</p>" +
-              "<ul><li><strong>Career Launch Kit (0–3 Years):</strong> From $99 CAD</li>" +
-              "<li><strong>Momentum Builder (3–10 Years):</strong> From $199 CAD (Most Popular)</li>" +
-              "<li><strong>Executive Ready (10+ Years):</strong> From $349 CAD</li>" +
-              "<li><strong>C-Suite Signature:</strong> From $799 CAD</li></ul>",
-            children: []
-          },
-          {
-            id: "faq",
-            slug: "faq",
-            title: "Frequently Asked Questions",
-            summary: "Answers about our process, turnaround times, Canadian coverage, and career transitions.",
-            bodyHtml: "<p>Browse our indexed FAQs below. Tap any question to read the full answer inside the app.</p>",
-            children: [
-              {
-                id: "faq-services",
-                title: "What services does JB Career Solutions offer?",
-                bodyHtml: "<p>We provide professional résumé writing, LinkedIn optimization, career coaching, interview preparation, and career strategy for professionals across Canada.</p>"
-              },
-              {
-                id: "faq-different",
-                title: "What makes JB Career Solutions different?",
-                bodyHtml: "<p>We start with strategy, not templates. Our approach is informed by real-world HR, recruitment, and hiring experience across Canada.</p>"
-              },
-              {
-                id: "faq-turnaround",
-                title: "How long does the process take?",
-                bodyHtml: "<p>Standard first drafts are delivered in 2–3 business days with unlimited revisions. 24-hour expedited service is available (+$100 CAD).</p>"
-              }
-            ]
-          }
-        ],
-        posts: []
-      };
-
-      function loadFallbackCache() {
-        try {
-          var raw = localStorage.getItem(FALLBACK_CACHE_KEY);
-          if (!raw) return FALLBACK_SEED;
-          var parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.sections) && parsed.sections.length > 0) {
-            return parsed;
-          }
-        } catch (e) {}
-        return FALLBACK_SEED;
-      }
-
-      var appData = loadFallbackCache();
-      var syncModule = null;
-      var logNavAuditFn = function () {};
-
-      function escapeHtml(text) {
-        return String(text || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function isSafeHttpsUrl(url) {
-        try {
-          var parsed = new URL(String(url || ""));
-          return parsed.protocol === "https:";
-        } catch (e) {
-          return false;
-        }
-      }
-
-      var historyStack = [{ tabId: "tab-home", detail: null, kicker: "", page: 1 }];
-      var listPageState = { sections: 1, blog: 1 };
-
-      var globalBackBtn = document.getElementById("jb-global-back-btn");
-      var syncBtn = document.getElementById("jb-sync-btn");
-      var sectionsList = document.getElementById("jb-sections-list");
-      var sectionsPagination = document.getElementById("jb-sections-pagination");
-      var homeQuickIndex = document.getElementById("jb-home-quick-index");
-      var blogList = document.getElementById("jb-blog-list");
-      var blogPagination = document.getElementById("jb-blog-pagination");
-      var listView = document.getElementById("jb-sections-list-view");
-      var detailView = document.getElementById("jb-section-detail-view");
-      var detailKicker = document.getElementById("jb-detail-kicker");
-      var detailTitle = document.getElementById("jb-detail-title");
-      var detailChildren = document.getElementById("jb-detail-children");
-      var detailPagination = document.getElementById("jb-detail-pagination");
-      var detailBody = document.getElementById("jb-detail-body");
-
-      function updateBackButton() {
-        if (globalBackBtn) {
-          globalBackBtn.hidden = historyStack.length <= 1;
-        }
-      }
-
-      function renderPagination(container, totalItems, currentPage, onPageChange) {
-        if (!container) return;
-        var totalPages = Math.ceil(totalItems / PAGE_SIZE);
-        if (totalPages <= 1) {
-          container.hidden = true;
-          container.innerHTML = "";
-          return;
-        }
-        container.hidden = false;
-        container.innerHTML = "";
-
-        var prevBtn = document.createElement("button");
-        prevBtn.type = "button";
-        prevBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
-        prevBtn.textContent = "← Previous";
-        prevBtn.disabled = currentPage <= 1;
-        prevBtn.addEventListener("click", function () { onPageChange(currentPage - 1); });
-
-        var info = document.createElement("span");
-        info.className = "jb-pagination__info";
-        info.textContent = "Page " + currentPage + " of " + totalPages;
-
-        var nextBtn = document.createElement("button");
-        nextBtn.type = "button";
-        nextBtn.className = "jb-btn jb-btn--ghost jb-btn--sm";
-        nextBtn.textContent = "Next →";
-        nextBtn.disabled = currentPage >= totalPages;
-        nextBtn.addEventListener("click", function () { onPageChange(currentPage + 1); });
-
-        container.appendChild(prevBtn);
-        container.appendChild(info);
-        container.appendChild(nextBtn);
-      }
-
-      function applyEntry(entry) {
-        var views = document.querySelectorAll(".jb-tab-view");
-        for (var i = 0; i < views.length; i += 1) {
-          views[i].classList.remove("is-active");
-        }
-        var targetView = document.getElementById(entry.tabId);
-        if (targetView) targetView.classList.add("is-active");
-
-        var navBtns = document.querySelectorAll(".jb-bottom-nav__btn");
-        for (var j = 0; j < navBtns.length; j += 1) {
-          navBtns[j].classList.toggle("is-active", navBtns[j].getAttribute("data-switch-tab") === entry.tabId);
-        }
-
-        if (entry.detail) {
-          if (listView) listView.hidden = true;
-          if (detailView) detailView.hidden = false;
-          if (detailKicker) detailKicker.textContent = entry.kicker || "In-App Page";
-          if (detailTitle) detailTitle.textContent = entry.detail.title || "Untitled";
-
-          var children = entry.detail.children || [];
-          if (detailChildren) detailChildren.innerHTML = "";
-          if (children.length > 0 && detailChildren) {
-            var page = entry.page || 1;
-            var start = (page - 1) * PAGE_SIZE;
-            var slice = children.slice(start, start + PAGE_SIZE);
-            for (var c = 0; c < slice.length; c += 1) {
-              (function (child) {
-                var btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "jb-index-card";
-                btn.innerHTML =
-                  '<span><span class="jb-index-card__title">' +
-                  escapeHtml(child.title) +
-                  '</span></span><span class="jb-index-card__arrow">→</span>';
-                btn.addEventListener("click", function () {
-                  navigateTo({ tabId: "tab-sections", detail: child, kicker: entry.detail.title, page: 1 });
-                });
-                detailChildren.appendChild(btn);
-              })(slice[c]);
-            }
-            renderPagination(detailPagination, children.length, page, function (newPage) {
-              entry.page = newPage;
-              applyEntry(entry);
-            });
-            if (detailBody) detailBody.innerHTML = "";
-          } else {
-            if (detailPagination) detailPagination.hidden = true;
-            if (detailBody) detailBody.innerHTML = entry.detail.bodyHtml || "";
-          }
-        } else if (entry.tabId === "tab-sections") {
-          if (listView) listView.hidden = false;
-          if (detailView) detailView.hidden = true;
-        }
-
-        updateBackButton();
-        window.scrollTo(0, 0);
-      }
-
-      function navigateTo(entry, opts) {
-        var pushBrowserHistory = !opts || opts.pushBrowserHistory !== false;
-        var current = historyStack[historyStack.length - 1];
-        if (current && current.tabId === entry.tabId && current.detail === entry.detail) {
-          applyEntry(entry);
-          return;
-        }
-        historyStack.push(entry);
-        if (pushBrowserHistory && window.history && typeof window.history.pushState === "function") {
-          try {
-            window.history.pushState({ idx: historyStack.length - 1 }, "");
-          } catch (e) {}
-        }
-        applyEntry(entry);
-        try {
-          logNavAuditFn("nav_opened", { tab: entry.tabId, isDetail: Boolean(entry.detail) });
-        } catch (e) {}
-      }
-
-      function goBack() {
-        if (historyStack.length <= 1) return;
-        historyStack.pop();
-        applyEntry(historyStack[historyStack.length - 1]);
-      }
-
-      if (globalBackBtn) {
-        globalBackBtn.addEventListener("click", goBack);
-      }
-      window.addEventListener("popstate", function () {
-        if (historyStack.length > 1) {
-          goBack();
-        }
-      });
-
-      function renderSectionsPage(page) {
-        page = page || 1;
-        listPageState.sections = page;
-        var all = appData.sections || [];
-        var start = (page - 1) * PAGE_SIZE;
-        var slice = all.slice(start, start + PAGE_SIZE);
-
-        if (!sectionsList) return;
-        sectionsList.innerHTML = "";
-        for (var i = 0; i < slice.length; i += 1) {
-          (function (sec) {
-            var countLabel =
-              sec.children && sec.children.length > 0
-                ? sec.children.length + " indexed items"
-                : "In-app page";
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "jb-index-card";
-            btn.innerHTML =
-              '<span>' +
-                '<span class="jb-index-card__title">' + escapeHtml(sec.title) + '</span>' +
-                '<span class="jb-index-card__meta">' + escapeHtml(countLabel) + '</span>' +
-              '</span>' +
-              '<span class="jb-index-card__arrow">→</span>';
-            btn.addEventListener("click", function () {
-              navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 });
-            });
-            sectionsList.appendChild(btn);
-          })(slice[i]);
-        }
-        renderPagination(sectionsPagination, all.length, page, renderSectionsPage);
-      }
-
-      function renderBlogPage(page) {
-        page = page || 1;
-        listPageState.blog = page;
-        var all = appData.posts || [];
-        if (!blogList) return;
-        blogList.innerHTML = "";
-
-        if (all.length === 0) {
-          if (blogPagination) blogPagination.hidden = true;
-          blogList.innerHTML =
-            '<div class="jb-card"><p class="jb-card__body">Connect to the internet once to cache Career Corner articles for offline reading.</p></div>';
-          return;
-        }
-
-        var start = (page - 1) * PAGE_SIZE;
-        var slice = all.slice(start, start + PAGE_SIZE);
-        for (var i = 0; i < slice.length; i += 1) {
-          (function (post) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "jb-index-card";
-            btn.innerHTML =
-              '<span>' +
-                '<span class="jb-index-card__title">' + escapeHtml(post.title) + '</span>' +
-                '<span class="jb-index-card__meta">' + escapeHtml(post.date || "Career Corner") + '</span>' +
-              '</span>' +
-              '<span class="jb-index-card__arrow">→</span>';
-            btn.addEventListener("click", function () {
-              navigateTo({ tabId: "tab-sections", detail: post, kicker: "Career Corner", page: 1 });
-            });
-            blogList.appendChild(btn);
-          })(slice[i]);
-        }
-        renderPagination(blogPagination, all.length, page, renderBlogPage);
-      }
-
-      function renderAll() {
-        if (homeQuickIndex) {
-          homeQuickIndex.innerHTML = "";
-          var top = (appData.sections || []).slice(0, 6);
-          for (var i = 0; i < top.length; i += 1) {
-            (function (sec) {
-              var btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "jb-index-card";
-              var countLabel =
-                sec.children && sec.children.length > 0
-                  ? sec.children.length + " indexed items"
-                  : "In-app page";
-              btn.innerHTML =
-                '<span>' +
-                  '<span class="jb-index-card__title">' + escapeHtml(sec.title) + '</span>' +
-                  '<span class="jb-index-card__meta">' + escapeHtml(countLabel) + '</span>' +
-                '</span>' +
-                '<span class="jb-index-card__arrow">→</span>';
-              btn.addEventListener("click", function () {
-                navigateTo({ tabId: "tab-sections", detail: sec, kicker: "Site Section", page: 1 });
-              });
-              homeQuickIndex.appendChild(btn);
-            })(top[i]);
-          }
-        }
-        renderSectionsPage(listPageState.sections);
-        renderBlogPage(listPageState.blog);
-      }
-
-      function runSync(force) {
-        if (!syncBtn) return;
-        syncBtn.textContent = navigator.onLine ? "Syncing..." : "Offline Cache";
-        if (!syncModule || typeof syncModule.syncWordPressContent !== "function") {
-          syncBtn.textContent = navigator.onLine ? "Synced" : "Offline Cache";
-          return;
-        }
-        syncModule
-          .syncWordPressContent({ force: Boolean(force) })
-          .then(function (res) {
-            if (res && res.data) {
-              appData = res.data;
-              renderAll();
-            }
-            syncBtn.textContent = res && res.offline ? "Offline Cache" : "Synced";
-            try {
-              logNavAuditFn("wp_content_sync", {
-                offline: Boolean(res && res.offline),
-                ok: Boolean(res && res.ok),
-                force: Boolean(force)
-              });
-            } catch (e) {}
-          })
-          .catch(function () {
-            syncBtn.textContent = navigator.onLine ? "Cached" : "Offline Cache";
-          });
-      }
-
-      // Wire tab buttons & in-page CTA buttons immediately (zero external dependencies)
-      document.addEventListener("click", function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest("[data-switch-tab]") : null;
-        if (btn) {
-          var tabId = btn.getAttribute("data-switch-tab");
-          if (tabId) {
-            navigateTo({ tabId: tabId, detail: null, kicker: "", page: 1 });
-          }
-        }
-      });
-
-      // Built-in gold-flash tap feedback (works even if button-effects.js isn't loaded)
-      document.addEventListener("pointerdown", function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest(".jb-btn") : null;
-        if (btn && !btn.disabled) {
-          btn.classList.remove("is-flashing");
-          void btn.offsetWidth;
-          btn.classList.add("is-flashing");
-          window.setTimeout(function () {
-            btn.classList.remove("is-flashing");
-          }, 720);
-        }
-      });
-
-      if (syncBtn) {
-        syncBtn.addEventListener("click", function () { runSync(true); });
-      }
-      window.addEventListener("online", function () { runSync(false); });
-      window.addEventListener("offline", function () {
-        if (syncBtn) syncBtn.textContent = "Offline Cache";
-      });
-
-      // Render immediately so Home Quick Index, Sections, and all 6 tabs work on frame 1!
-      renderAll();
-      updateBackButton();
-
-      // Android Storage & Notification Permissions Bridge
-      var permNotifEl = document.getElementById("jb-perm-notif-status");
-      var permStorageEl = document.getElementById("jb-perm-storage-status");
-      var permAlertEl = document.getElementById("jb-perm-alert");
-      var permReqBtn = document.getElementById("jb-perm-request-btn");
-      var permTestBtn = document.getElementById("jb-perm-test-notif-btn");
-
-      function showPermMessage(msg, isError) {
-        if (!permAlertEl) return;
-        permAlertEl.textContent = msg;
-        permAlertEl.className = "jb-alert " + (isError ? "jb-alert--error" : "jb-alert--info");
-        permAlertEl.hidden = false;
-      }
-
-      function sendAppNotification(title, body) {
-        try {
-          if (window.JBAndroidNative && typeof window.JBAndroidNative.sendLocalNotification === "function") {
-            return Boolean(window.JBAndroidNative.sendLocalNotification(String(title || "JB Career Solutions"), String(body || "")));
-          }
-          if ("Notification" in window && Notification.permission === "granted") {
-            new Notification(String(title || "JB Career Solutions"), { body: String(body || "") });
-            return true;
-          }
-        } catch (e) {}
-        return false;
-      }
-
-      function refreshPermissionUi() {
-        if (!permNotifEl || !permStorageEl) return;
-        try {
-          if (window.JBAndroidNative && typeof window.JBAndroidNative.getPermissionStatus === "function") {
-            var st = JSON.parse(window.JBAndroidNative.getPermissionStatus());
-            permNotifEl.textContent = st.notifications ? "Allowed" : "Tap Allow Below";
-            if (st.storageMode === "system_picker") {
-              permStorageEl.textContent = "Ready (Android File Picker)";
-            } else {
-              permStorageEl.textContent = st.storage ? "Allowed" : "Tap Allow Below";
-            }
-            return;
-          }
-        } catch (e) {}
-
-        // Web browser fallback
-        if ("Notification" in window) {
-          permNotifEl.textContent =
-            Notification.permission === "granted"
-              ? "Allowed (Browser)"
-              : Notification.permission === "denied"
-                ? "Blocked in Browser"
-                : "Not Enabled Yet";
-        } else {
-          permNotifEl.textContent = "Android App Only";
-        }
-        permStorageEl.textContent = "Ready (Browser File Picker)";
-      }
-
-      if (permReqBtn) {
-        permReqBtn.addEventListener("click", function () {
-          try {
-            if (window.JBAndroidNative && typeof window.JBAndroidNative.requestAppPermissions === "function") {
-              window.JBAndroidNative.requestAppPermissions();
-              showPermMessage("Requested Android storage and notification permissions.", false);
-              window.setTimeout(refreshPermissionUi, 900);
-              return;
-            }
-            if ("Notification" in window && typeof Notification.requestPermission === "function") {
-              Notification.requestPermission().then(function (p) {
-                refreshPermissionUi();
-                showPermMessage(
-                  p === "granted"
-                    ? "Notifications enabled."
-                    : "Notifications were not granted. You can allow them anytime in device settings.",
-                  p !== "granted"
-                );
-              });
-              return;
-            }
-          } catch (e) {}
-          showPermMessage("File uploads are ready via your device picker.", false);
-        });
-      }
-
-      if (permTestBtn) {
-        permTestBtn.addEventListener("click", function () {
-          var sent = sendAppNotification(
-            "JB Career Solutions",
-            "Notifications are active! You'll be alerted when uploads finish or Jermaine sends an update."
-          );
-          if (sent) {
-            showPermMessage("Test notification sent! Check your phone's notification bar.", false);
-          } else {
-            showPermMessage("Notifications are not allowed yet—tap 'Allow Storage & Notifications' first.", true);
-          }
-        });
-      }
-
-      window.addEventListener("jbPermissionsUpdated", refreshPermissionUi);
-
-      // Receive notification triggers from the built-in Scorecard iframe
-      window.addEventListener("message", function (event) {
-        var data = event && event.data;
-        if (data && data.type === "jb_notify") {
-          sendAppNotification(data.title, data.body);
-        }
-      });
-
-      refreshPermissionUi();
-
-
-      // Expose safe bridge for optional ES modules loaded asynchronously below
-      window.__JB_APP_BRIDGE__ = {
-        registerSyncModule: function (mod) {
-          syncModule = mod;
-          if (mod && typeof mod.loadCachedContent === "function") {
-            appData = mod.loadCachedContent();
-            renderAll();
-          }
-          runSync(false);
-        },
-        registerAuditLogger: function (fn) {
-          if (typeof fn === "function") logNavAuditFn = fn;
-        },
-        showUpdateBanner: function (upd) {
-          if (upd && upd.status === "update_available" && isSafeHttpsUrl(upd.apkUrl)) {
-            var banner = document.getElementById("jb-update-banner");
-            if (banner) {
-              banner.innerHTML =
-                "New app update <strong>v" +
-                escapeHtml(upd.latestVersion) +
-                '</strong> available. <a href="' +
-                escapeHtml(upd.apkUrl) +
-                '" style="color: var(--jb-gold-deep); font-weight: 700; text-decoration: underline;">Download APK</a>';
-              banner.hidden = false;
-              sendAppNotification("JB Career Solutions Update", "Version v" + String(upd.latestVersion || "") + " is ready to download.");
-            }
-          }
-        }
-      };
-    })();
-  </script>
-
-  <!-- Optional ES Modules loaded in isolated try/catch blocks (never block core UI) -->
-  <script type="module">
-    const bridge = window.__JB_APP_BRIDGE__;
-
-    (async () => {
-      try {
-        const syncMod = await import("./sync/wp-content-sync.js");
-        bridge?.registerSyncModule(syncMod);
-      } catch (err) {
-        console.warn("[JB App] Sync module fallback active:", err);
-      }
-
-      try {
-        const authMod = await import("./scripts/auth-ui.js");
-        if (typeof authMod.logNavAudit === "function") {
-          bridge?.registerAuditLogger(authMod.logNavAudit);
-        }
-        if (typeof authMod.initAuthUi === "function") {
-          authMod.initAuthUi();
-        }
-      } catch (err) {
-        console.warn("[JB App] Auth UI module skipped:", err);
-      }
-
-      try {
-        const updMod = await import("./updater/apk-updater.js");
-        if (typeof updMod.checkForAppUpdate === "function") {
-          const upd = await updMod.checkForAppUpdate();
-          bridge?.showUpdateBanner(upd);
-        }
-      } catch (err) {
-        console.warn("[JB App] Updater module skipped:", err);
-      }
-    })();
-  </script>
+  <script type="module" src="./scripts/app.js"></script>
 </body>
 </html>
