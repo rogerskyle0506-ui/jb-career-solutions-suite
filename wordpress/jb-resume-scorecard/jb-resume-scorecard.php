@@ -3,7 +3,7 @@
  * Plugin Name: JB Career Solutions — Free Canadian Résumé Scorecard
  * Plugin URI:  https://jbcareersolutions.com
  * Description: Browser-first, privacy-safe 100-point Canadian Résumé Scorecard with separate job-posting alignment, branded PDF report export, and optional opt-in Coach Intelligence Brief email handoff to Jermaine. Embed anywhere using [jb_resume_scorecard].
- * Version:     1.1.0
+ * Version:     1.2.0
  * Author:      Rabbit Productions for JB Career Solutions
  * Text Domain: jb-resume-scorecard
  *
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('JB_SCORECARD_VERSION', '1.1.0');
+define('JB_SCORECARD_VERSION', '1.2.0');
 define('JB_SCORECARD_DIR', plugin_dir_path(__FILE__));
 define('JB_SCORECARD_URL', plugin_dir_url(__FILE__));
 define('JB_COACH_RECIPIENT_EMAIL', 'jermaine@jbcareersolutions.com');
@@ -27,6 +27,7 @@ function jb_scorecard_register_assets() {
         'jb-scorecard-tokens'     => 'web/styles/tokens.css',
         'jb-scorecard-layout'     => 'web/styles/layout.css',
         'jb-scorecard-components' => 'web/styles/components.css',
+        'jb-scorecard-buttons'    => 'web/styles/buttons.css',
         'jb-scorecard-responsive' => 'web/styles/responsive.css',
     );
 
@@ -75,6 +76,7 @@ function jb_scorecard_shortcode() {
     wp_enqueue_style('jb-scorecard-tokens');
     wp_enqueue_style('jb-scorecard-layout');
     wp_enqueue_style('jb-scorecard-components');
+    wp_enqueue_style('jb-scorecard-buttons');
     wp_enqueue_style('jb-scorecard-responsive');
     wp_enqueue_script('jb-scorecard-app');
 
