@@ -37,6 +37,21 @@ function findRubric(dir, depth = 0) {
   return null;
 }
 
+function findSuiteRoot(startDir, depth = 0) {
+  if (depth > 4 || !fs.existsSync(startDir)) return null;
+  if (fs.existsSync(path.join(startDir, "web/index.html"))) {
+    return startDir;
+  }
+  const entries = fs.readdirSync(startDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name === "node_modules" || entry.name === ".git") continue;
+    const found = findSuiteRoot(path.join(startDir, entry.name), depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+
 function main() {
   const rubricPath = findRubric(repoRoot);
   assert(rubricPath, `Could not locate rubric.config.json starting from ${repoRoot}`);
@@ -56,9 +71,11 @@ function main() {
 
   assert(totalMax === 100, `Expected total rubric points to equal 100, got ${totalMax}`);
 
-  const suiteRoot = path.basename(path.dirname(rubricPath)) === "config"
-    ? path.resolve(path.dirname(rubricPath), "../..")
-    : path.dirname(rubricPath);
+  const suiteRoot = findSuiteRoot(repoRoot) || (
+    path.basename(path.dirname(rubricPath)) === "config"
+      ? path.resolve(path.dirname(rubricPath), "../..")
+      : path.dirname(rubricPath)
+  );
 
   const requiredFiles = [
     "web/index.html",
