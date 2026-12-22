@@ -18,21 +18,30 @@ function assert(condition, message) {
   }
 }
 
-function loadRubric() {
-  const candidates = [
-    path.join(repoRoot, "core/config/rubric.config.json"),
-    path.join(repoRoot, "rubric.config.json"),
+function findRubric(dir, depth = 0) {
+  if (depth > 4 || !fs.existsSync(dir)) return null;
+  const directCandidates = [
+    path.join(dir, "core/config/rubric.config.json"),
+    path.join(dir, "rubric.config.json"),
   ];
-  for (const p of candidates) {
-    if (fs.existsSync(p)) {
-      return JSON.parse(fs.readFileSync(p, "utf8"));
-    }
+  for (const p of directCandidates) {
+    if (fs.existsSync(p)) return p;
   }
-  throw new Error("Could not locate rubric.config.json");
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name === "node_modules" || entry.name === ".git") continue;
+    const found = findRubric(path.join(dir, entry.name), depth + 1);
+    if (found) return found;
+  }
+  return null;
 }
 
 function main() {
-  const rubric = loadRubric();
+  const rubricPath = findRubric(repoRoot);
+  assert(rubricPath, `Could not locate rubric.config.json starting from ${repoRoot}`);
+
+  const rubric = JSON.parse(fs.readFileSync(rubricPath, "utf8"));
   assert(Array.isArray(rubric.categories), "rubric.categories must be an array");
 
   let totalMax = 0;
@@ -47,6 +56,10 @@ function main() {
 
   assert(totalMax === 100, `Expected total rubric points to equal 100, got ${totalMax}`);
 
+  const suiteRoot = path.basename(path.dirname(rubricPath)) === "config"
+    ? path.resolve(path.dirname(rubricPath), "../..")
+    : path.dirname(rubricPath);
+
   const requiredFiles = [
     "web/index.html",
     "web/scripts/app.js",
@@ -54,11 +67,11 @@ function main() {
     "wordpress/jb-resume-scorecard/jb-resume-scorecard.php",
   ];
   for (const rel of requiredFiles) {
-    const full = path.join(repoRoot, rel);
+    const full = path.join(suiteRoot, rel);
     assert(fs.existsSync(full), `Missing required suite file: ${rel}`);
   }
 
-  console.log(`PASS: Rubric verified (100/100 across ${rubric.categories.length} categories) and core suite files present.`);
+  console.log(`PASS: Rubric verified (100/100 across ${rubric.categories.length} categories) at ${path.relative(repoRoot, rubricPath)}.`);
 }
 
 main();
