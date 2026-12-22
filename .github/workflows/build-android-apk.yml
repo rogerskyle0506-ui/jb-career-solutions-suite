@@ -4,7 +4,7 @@
 #          Capacitor 6 — includes Python-generated sharp buttons, custom JB
 #          launcher icons & splash screens, modern targetSdk 34, legacy
 #          minSdk 22 (Android 5.1+), and verified SHA-256 checksum.
-# @version 1.4.0 (Release Polish & Custom Branding)
+# @version 1.5.0 (Auto-Stamped Release Manifest & Handoff Bundle)
 
 name: Build JB Career Solutions Android APK
 
@@ -19,6 +19,7 @@ on:
       - "assets/**"
       - "scripts/build_buttons.py"
       - "scripts/build_android_icons.py"
+      - "scripts/stamp_release_manifest.py"
       - ".github/workflows/build-android-apk.yml"
   workflow_dispatch:
 
@@ -101,22 +102,25 @@ jobs:
           mkdir -p ../release
           cp app/build/outputs/apk/debug/app-debug.apk ../release/JB-Career-Solutions.apk
 
-      - name: Generate SHA-256 checksum for update-manifest.json
+      - name: Generate SHA-256 checksum & auto-stamp update-manifest.json
         run: |
           APK_PATH="build-app/release/JB-Career-Solutions.apk"
           sha256sum "$APK_PATH" > "${APK_PATH}.sha256"
+          python3 scripts/stamp_release_manifest.py "$APK_PATH" "build-app/release/update-manifest.json"
           HASH="$(cut -d ' ' -f 1 "${APK_PATH}.sha256")"
-          echo "### JB Career Solutions APK Build Checksum" >> "$GITHUB_STEP_SUMMARY"
+          echo "### JB Career Solutions APK Ready for Upload" >> "$GITHUB_STEP_SUMMARY"
           echo '```text' >> "$GITHUB_STEP_SUMMARY"
-          echo "File:    JB-Career-Solutions.apk" >> "$GITHUB_STEP_SUMMARY"
-          echo "SHA-256: $HASH" >> "$GITHUB_STEP_SUMMARY"
+          echo "File:     JB-Career-Solutions.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "Manifest: update-manifest.json (auto-stamped)" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256:  $HASH" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload branded Android APK & SHA-256 checksum artifacts
+      - name: Upload ready-to-host Android APK & stamped update-manifest.json
         uses: actions/upload-artifact@v4
         with:
           name: JB-Career-Solutions-Android-APK
           path: |
             build-app/release/JB-Career-Solutions.apk
+            build-app/release/update-manifest.json
             build-app/release/JB-Career-Solutions.apk.sha256
           retention-days: 30
